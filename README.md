@@ -4,13 +4,13 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 
 ## Jugar
 
-- **Cámara:** gesto de lado a lado, golpe normal; de abajo arriba, globo; bola alta, remate. La velocidad del gesto es la fuerza y ladear el cuerpo dirige la bola.
-- **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Botón derecho o deslizar hacia arriba, globo.
-- **Teclado:** Espacio golpea, Mayúsculas + Espacio globo, flechas para dirigir.
+- **Cámara:** la mano decide el golpe. De lado, liftada con curva; hacia abajo, picada; hacia arriba, globo; en diagonal, plana; bola alta, remate. Si empieza cruzada, revés. La velocidad del gesto es la fuerza y ladear el cuerpo ayuda a dirigir.
+- **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Arrastrar al soltar elige el golpe en la misma dirección que con la mano. Botón derecho, globo.
+- **Teclado:** Espacio golpea y las flechas eligen: lados, liftada; abajo, picada; arriba, globo.
 
 El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si la bola pasa, se gira y la sigue: se puede jugar después del cristal, hasta el segundo bote.
 
-**Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede sacar de la pista levantando el brazo: remata solo al llegar, sin esperar al bote. Con ratón, manteniendo pulsado y soltando. Si baja mucho, el jugador se cansa.
+**Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede intentar sacar de la pista: brazo arriba para cargar y abajo para rematar, sin esperar al bote. La bola va hacia donde baja la mano; puede salir, rebotar en la valla o el cristal y volver, o fallarse a la red o al fondo. Cerca de la red entra y sale de la pista mucho más que desde el fondo. Con ratón, manteniendo pulsado y soltando. Si baja mucho, el jugador se cansa.
 
 **Retraso de la cámara:** el juego mide lo que tardan la cámara y el análisis y cierra el aro ese tiempo antes. Además aprende si el jugador suele ir pronto o tarde (`sesgo`, en los ajustes guardados).
 
@@ -51,3 +51,7 @@ No hay servidor de retransmisión (TURN), así que en algunas redes de empresa o
 
 - [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.5.0 y modelo Pose Landmarker Lite, de Google. Apache 2.0 (`vendor/mediapipe/LICENSE` y `NOTICE`).
 - [three.js](https://threejs.org) r128. MIT.
+
+**Pista:** verde con arena o azul, a elegir en Ajustes.
+
+**Hora del día:** cada partido empieza de mañana, de tarde o de noche con los focos encendidos, y la luz avanza con los juegos. En Ajustes se puede fijar. Online la marca quien crea la partida.
