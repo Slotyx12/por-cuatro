@@ -8,6 +8,8 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 - **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Arrastrar al soltar elige el golpe en la misma dirección que con la mano. Botón derecho, globo.
 - **Teclado:** Espacio golpea y las flechas eligen: lados, liftada; abajo, picada; arriba, globo.
 
+**Red o fondo:** el jugador se coloca solo, pero se puede decidir: con cámara, un paso hacia ella sube a la red y un paso atrás se queda al fondo; sin cámara, teclas W y S o los botones. Se quita en Ajustes.
+
 El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si la bola pasa, se gira y la sigue: se puede jugar después del cristal, hasta el segundo bote.
 
 **Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede intentar sacar de la pista: brazo arriba para cargar y abajo para rematar, sin esperar al bote. La bola va hacia donde baja la mano; puede salir, rebotar en la valla o el cristal y volver, o fallarse a la red o al fondo. Cerca de la red entra y sale de la pista mucho más que desde el fondo. Con ratón, manteniendo pulsado y soltando. Si baja mucho, el jugador se cansa.
@@ -27,6 +29,14 @@ Hace falta Node 20 o posterior. No hay dependencias que instalar ni paso de comp
 
 Se importa el repositorio tal cual (preajuste «Other», sin comando de compilación). Las partidas online necesitan una base de datos Redis de Upstash conectada al proyecto (Storage → Upstash → Redis). La función usa `KV_REST_API_URL` y `KV_REST_API_TOKEN`, o sus equivalentes `UPSTASH_REDIS_REST_*`. Sin ella, el resto del juego funciona y el online avisa de que no está activado.
 
+### Conexión en redes difíciles (opcional)
+
+Algunas redes de empresa o de móvil no dejan conectar dos navegadores directamente. Para esos casos hace falta un servicio intermedio (TURN). Sin él, todo lo demás funciona igual.
+
+Con Cloudflare: en su panel, Realtime → TURN, se crea una clave y se añaden en Vercel (Settings → Environment Variables) `TURN_KEY_ID` y `TURN_KEY_API_TOKEN`. Después hay que volver a desplegar. Los precios y el tramo gratuito están en la documentación de Cloudflare. Con otro proveedor: `TURN_URLS` (separadas por comas), `TURN_USERNAME` y `TURN_CREDENTIAL`.
+
+Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en los dos dispositivos: así solo conecta a través del servicio intermedio.
+
 ## Cómo funciona
 
 | Archivo | Qué hace |
@@ -39,9 +49,14 @@ Se importa el repositorio tal cual (preajuste «Other», sin comando de compilac
 | `js/figura.js`, `tools/cuerpo.mjs` | Cuerpos de los jugadores y del público. La herramienta genera `assets/cuerpo.bin` con fórmulas, sin modelos ajenos: `node tools/cuerpo.mjs` |
 | `js/efectos.js` | Brillo, reflejos, arena, huellas y follaje |
 | `js/torneo.js` | Competición eliminatoria: cuadro, rondas y resultados |
+| `js/rivales.js` | Estilos de juego de las parejas de la competición |
+| `js/lecciones.js` | Lecciones del entrenamiento y su nota |
+| `js/resumen.js` | Resumen y consejo al acabar un partido |
+| `js/premios.js` | Palas, ropa, gorras y pistas que dan las medallas |
+| `js/nube.js`, `api/perfil.js` | Perfil con código para varios dispositivos |
 | `js/retos.js` | Retos, medallas y contadores del perfil |
 | `js/tele.js` | Repeticiones y planos entre puntos |
-| `js/red.js`, `api/sala.js` | Conexión entre navegadores y salas |
+| `js/red.js`, `api/sala.js`, `api/_redis.js` | Conexión entre navegadores, salas y base de datos |
 | `js/main.js` | Pantallas y controles |
 
 Quien crea la partida la dirige. Cada golpe viaja como un único mensaje y todos calculan la misma trayectoria.
@@ -50,7 +65,9 @@ Quien crea la partida la dirige. Cada golpe viaja como un único mensaje y todos
 
 La imagen de la cámara se analiza en el dispositivo; no se graba ni se envía. En las partidas online los navegadores se conectan directamente entre sí, por lo que los participantes pueden llegar a conocer la dirección IP de los demás. Para establecer la conexión se usan los servidores STUN públicos de Google. La base de datos guarda durante segundos o pocos minutos el código de la sala, los nombres y los datos de conexión.
 
-No hay servidor de retransmisión (TURN), así que en algunas redes de empresa o de móvil la conexión directa puede fallar.
+Si se configura la conexión intermedia (TURN), en las redes que no permiten la directa los mensajes de la partida pasan cifrados por ese servicio.
+
+Con el perfil con código se guardan en la base de datos las medallas, los contadores, las notas de las lecciones y la ropa elegida, sin nombre ni correo. El código no se guarda, solo su huella. Se borra desde el propio perfil o tras 400 días sin uso. Quien tenga el código puede ver y cambiar ese progreso.
 
 ## Componentes de terceros
 
@@ -66,6 +83,8 @@ No hay servidor de retransmisión (TURN), así que en algunas redes de empresa o
 
 **Repeticiones:** los mejores puntos se repiten a cámara lenta. Se saltan tocando la pantalla y se quitan en Ajustes.
 
-**Retos:** 25 retos con medallas de bronce, plata y oro, en «Perfil y retos». El progreso se guarda en el navegador (`localStorage`, clave `porcuatro-retos`), así que no pasa de un dispositivo a otro.
+**Retos:** 25 retos con medallas de bronce, plata y oro, en «Perfil y retos». El progreso se guarda en el navegador (`localStorage`, clave `porcuatro-retos`) y con un código creado en el perfil se lleva a otros dispositivos. Cada medalla da un premio para el vestuario.
 
-**Competición:** eliminatoria de 2, 3 o 4 partidos contra parejas de la máquina. Se guarda entre partidos en el navegador (clave `porcuatro-copa`).
+**Lecciones:** derecha, revés, bola tras el cristal, globo, volea y remate, de 12 bolas cada una, con nota de 0 a 100 (clave `porcuatro-lecciones`).
+
+**Competición:** eliminatoria de 2, 3 o 4 partidos contra parejas de la máquina, cada una con su forma de jugar. Online, quien crea la partida elige «Competición»: quien esté en su pareja juega a su lado todo el cuadro y una persona de la otra pareja juega el suyo a la vez, hasta la final. Se guarda entre partidos en el navegador (clave `porcuatro-copa`).
