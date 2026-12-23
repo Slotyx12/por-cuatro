@@ -11,7 +11,7 @@ export const RETOS = [
   ['Técnica', [
     { id: 'reves', m: 'b', t: 'Buen revés', k: 'reves', n: 25, que: 'Da 25 golpes de revés.', truco: 'Empieza con la mano cruzada delante del cuerpo y llévala hacia fuera.' },
     { id: 'efecto', m: 'b', t: 'Con efecto', k: 'efecto', n: 30, que: 'Da 30 golpes liftados o picados.', truco: 'De lado a lado sale liftada, con curva. Hacia abajo sale picada y bota poco.' },
-    { id: 'cristal', m: 'p', t: 'Amigo del cristal', k: 'cristal', n: 10, que: 'Devuelve 10 bolas después de que reboten en el cristal.', truco: 'Si la bola te pasa, espera. Tu jugador se gira y el aro vuelve a salir cuando rebota.' },
+    { id: 'cristal', m: 'p', t: 'Amigo del cristal', k: 'cristal', n: 10, que: 'En partidos, devuelve 10 bolas después de que reboten en el cristal.', truco: 'Practícalo antes en Entrenar. Si la bola te pasa, espera: tu jugador se gira y el aro vuelve a salir cuando rebota.' },
     { id: 'volea', m: 'p', t: 'Mano rápida', k: 'volea', n: 40, que: 'En partidos, devuelve 40 bolas antes de que boten.', truco: 'Pasa cuando tu pareja y tú estáis cerca de la red. Prepárate pronto: llegan rápido.' },
     { id: 'canon', m: 'o', t: 'Cañonazo', k: 'vel', n: 105, u: 'km/h', que: 'Da un golpe a tiempo a 105 km/h o más.', truco: 'Tiene que ser un remate cerca de la red, con toda la fuerza.' }]],
   ['Puntos', [
@@ -38,6 +38,7 @@ const LISTA = { repertorio: 6, horas: 3 }, num = v => typeof v === 'number' && N
 export class Retos {
   constructor(datos, avisa = () => { }) { this.avisa = avisa; this.c = {}; this.ok = {}; const d = datos && typeof datos === 'object' ? datos : {}; for (const k in d.c || {}) if (LISTA[k] ? Array.isArray(d.c[k]) : num(d.c[k])) this.c[k] = d.c[k]; for (const r of TODOS) if (d.ok && num(d.ok[r.id])) this.ok[r.id] = d.ok[r.id]; this.empieza(); this.mira(true) }
   datos() { return { c: this.c, ok: this.ok } }
+  pon(d) { const n = new Retos(d); this.c = n.c; this.ok = n.ok }
   valor(r) { const v = this.c[r.k]; return Math.min(r.n, Array.isArray(v) ? v.length : v || 0) }
   medallas(m) { return TODOS.filter(r => this.ok[r.id] && (!m || r.m === m)).length }
   suma(k, n = 1) { this.c[k] = (this.c[k] || 0) + n } mejor(k, v) { if (v > (this.c[k] || 0)) this.c[k] = v } junta(k, v) { const l = this.c[k] = this.c[k] || []; if (!l.includes(v)) l.push(v) }
@@ -45,7 +46,7 @@ export class Retos {
   /* ---- lo que pasa en la pista ---- */
   empieza() { this.seg = 0; this.debajo = 0; this.vistos = [] }
   golpe(d) { // un golpe tuyo que llega a la bola
-    this.suma('golpes'); const bien = Math.abs(d.err) < .13; this.seg = bien ? this.seg + 1 : 0; this.mejor('atiempo', this.seg); const rev = d.reves && d.tipo !== 'remate'; if (rev) this.suma('reves'); if (d.tipo === 'liftada' || d.tipo === 'picada') this.suma('efecto'); if (d.cristal) this.suma('cristal'); if (d.volea && !d.entreno) this.suma('volea'); if (bien && d.V) this.mejor('vel', Math.round(Math.hypot(...d.V) * 3.6));
+    this.suma('golpes'); const bien = Math.abs(d.err) < .13; this.seg = bien ? this.seg + 1 : 0; this.mejor('atiempo', this.seg); const rev = d.reves && d.tipo !== 'remate'; if (rev) this.suma('reves'); if (d.tipo === 'liftada' || d.tipo === 'picada') this.suma('efecto'); if (d.cristal && !d.entreno) this.suma('cristal'); if (d.volea && !d.entreno) this.suma('volea'); if (bien && d.V) this.mejor('vel', Math.round(Math.hypot(...d.V) * 3.6));
     for (const v of [d.tipo, rev && 'reves']) if (v && !this.vistos.includes(v)) this.vistos.push(v); if (this.vistos.length > (this.c.repertorio || []).length) this.c.repertorio = this.vistos.slice(); this.mira() }
   falla() { this.seg = 0 }
   racha(n) { this.mejor('racha', n); this.mira() }
@@ -55,4 +56,8 @@ export class Retos {
   copa(n) { this.suma('copas'); this.mejor('copaMax', n); this.mira() }
   fin(d) { // d: { gano, contra (juegos del rival), nivel, hora, online }
     this.suma('partidos'); if (d.online) this.suma('online'); if (d.gano) { this.suma('ganados'); if (d.online) this.suma('onlineG'); else if (d.nivel === 1) this.suma('club'); else if (d.nivel === 2) this.suma('torneo'); if (!d.contra) this.suma('rosco'); if (this.debajo >= 2) this.suma('remontada'); this.junta('horas', d.hora) } this.mira() }
+}
+/* junta el progreso de dos dispositivos: de cada contador, el mayor; de cada medalla, la primera fecha */
+export function junta(a, b) {
+  const x = new Retos(a).datos(), y = new Retos(b).datos(), c = { ...x.c }, ok = { ...x.ok }; for (const k in y.c) c[k] = Array.isArray(y.c[k]) ? (c[k] || []).length >= y.c[k].length && !(k === 'horas') ? c[k] : k === 'horas' ? [...new Set([...(c[k] || []), ...y.c[k]])] : y.c[k] : Math.max(c[k] || 0, y.c[k]); for (const k in y.ok) ok[k] = Math.min(ok[k] || Infinity, y.ok[k]); return { c, ok };
 }

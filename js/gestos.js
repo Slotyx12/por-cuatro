@@ -1,11 +1,16 @@
 // Cámara → postura → golpes. La imagen se analiza aquí mismo: ni se graba ni se envía.
 /* Convierte los puntos del cuerpo en golpes. Sin DOM, para poder probarlo. */
 export class Detector {
-  constructor(o = {}) { this.zurdo = !!o.zurdo; this.umbral = o.umbral || 3; this.centro = o.centro ?? null; this.esc = 0; this.h = []; this.g = null; this.libre = true; this.mano = null; this.aim = 0; this.vel = 0; this.visto = false; this.arriba = false; this.tAlto = -9; this.sube = false }
+  constructor(o = {}) { this.zurdo = !!o.zurdo; this.umbral = o.umbral || 3; this.centro = o.centro ?? null; this.esc = 0; this.h = []; this.g = null; this.libre = true; this.mano = null; this.aim = 0; this.vel = 0; this.visto = false; this.arriba = false; this.tAlto = -9; this.sube = false; this.reposa() }
+  /* la distancia a la cámara de ahora pasa a ser la de referencia. lugar: 1 si te acercas (a la red), −1 si te alejas (al fondo) */
+  reposa() { this.tam = 0; this.ref = 0; this.nRef = 0; this.lugar = 0; this.cambia = null }
+  acerca(s, t, seguro) {
+    const dt = Math.min(.2, t - (this.tTam ?? t)); this.tTam = t; this.tam = this.tam ? this.tam + (s - this.tam) * (1 - Math.exp(-dt / .3)) : s; if (this.nRef < 1) { this.nRef += dt; this.ref = this.ref ? this.ref + (s - this.ref) * .1 : s; if (this.nRef >= 1) this.tam = this.ref; return }
+    const q = this.tam / this.ref, v = q > (this.lugar > 0 ? 1.08 : 1.17) ? 1 : q < (this.lugar < 0 ? .94 : .86) ? -1 : 0; if (v === this.lugar) { this.cambia = null; return } if (!this.cambia || this.cambia.v !== v) this.cambia = { v, t }; if (t - this.cambia.t > (seguro ? .25 : .8)) { this.lugar = v; this.cambia = null } }
   /* lm: 33 puntos de MediaPipe {x,y,visibility}; asp: ancho/alto; t en segundos. Devuelve un golpe o null */
   procesa(lm, t, asp = 4 / 3) {
     const p = i => ({ x: (1 - lm[i].x) * asp, y: lm[i].y, v: lm[i].visibility ?? 1 }), a = p(11), b = p(12); if (a.v < .5 || b.v < .5) { this.visto = this.arriba = false; return null } this.visto = true; // en espejo: tu derecha queda a la derecha
-    const [H, C, M] = this.zurdo ? [11, 13, 15] : [12, 14, 16], c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, cad = [p(23), p(24)], tor = cad[0].v > .5 && cad[1].v > .5 ? (cad[0].y + cad[1].y) / 2 - c.y : 0, s = Math.max(Math.hypot(a.x - b.x, a.y - b.y) * 1.35, tor); this.esc = this.esc ? this.esc + (s - this.esc) * (s > this.esc ? .12 : .015) : s; if (this.esc < .04) return null;
+    const [H, C, M] = this.zurdo ? [11, 13, 15] : [12, 14, 16], c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, cad = [p(23), p(24)], tor = cad[0].v > .5 && cad[1].v > .5 ? (cad[0].y + cad[1].y) / 2 - c.y : 0, s = Math.max(Math.hypot(a.x - b.x, a.y - b.y) * 1.35, tor); this.esc = this.esc ? this.esc + (s - this.esc) * (s > this.esc ? .12 : .015) : s; this.acerca(s, t, tor > 0); if (this.esc < .04) return null;
     // brazo en alto: vale con que se vea la mano o el codo, aunque la mano se salga por arriba de la imagen
     const alza = (h, k, m) => { const o = p(h), e = p(k), u = p(m), d = q => (o.y - q.y) / this.esc; return (u.v > .35 && d(u) > .3) || (e.v > .3 && d(e) > .08) || (d(u) > .45 && d(e) > -.1) }; this.arriba = alza(H, C, M) || alza(...(this.zurdo ? [12, 14, 16] : [11, 13, 15])); if (alza(H, C, M)) this.tAlto = t;
     let w = p(M); if (w.v < .35) { const e = p(C), q = p(H); if (e.v < .4) { this.h.length = 0; this.mano = null; return null } w = { x: e.x + (e.x - q.x) * .9, y: e.y + (e.y - q.y) * .9 } } // muñeca borrosa: se prolonga el brazo
