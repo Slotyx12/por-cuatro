@@ -8,7 +8,7 @@ export class Partido {
   /* gente: 4 de {tipo:'yo'|'bot'|'red', nombre, zurdo, camara} o null · manda(msg): a los demás · avisa(k,datos): a la pantalla */
   constructor(o) { Object.assign(this, { host: true, yo: 0, modo: 'partido', nivel: 1, meta: 3, manda() { }, avisa() { }, az: Math.random }, o); this.m = M.nuevo(this.meta); this.fase = 'espera'; this.id = 0; this.tiro = null; this.cola = null; this.T = null; this.pos = [[2.5, -7], [-2.5, -7], [-2.5, 7], [2.5, 7]].map(p => p.slice()); this.pos[0][0] = -2.5; this.pos[1][0] = 2.5; this.vel = [0, 0, 0, 0].map(() => [0, 0]); this.sw = [null, null, null, null]; this.vivas = {}; this.en = [.7, .7, .7, .7]; this.cansado = [false, false, false, false]; this.mira = [0, 0, Math.PI, Math.PI]; if (this.modo === 'partido') this.pos = [0, 1, 2, 3].map(i => [Math.sign(this.casa(i)) * (6.7 + (i & 1) * .3), lado(equipo(i)) * .65]); this.stats = { golpes: 0, racha: 0, mejor: 0, bolas: 0 } }
   casa(i) { return ((i & 1) ? 1 : -1) * 2.5 * lado(equipo(i)) }
-  busca(c, t, desde) { return F.intercepta(c, t, this.pos.map((p, i) => this.gente[i] ? p : [99, 99]), { desde, vel: this.cansado.map(x => x ? .8 : 1), alto: this.gente.map((g, i) => !!g && this.en[i] >= FUERTE && (g.tipo !== 'bot' || (this.nivel > 0 && this.az() < .15))) }) }
+  busca(c, t, desde) { return F.intercepta(c, t, this.pos.map((p, i) => this.gente[i] ? p : [99, 99]), { desde, vel: this.cansado.map(x => x ? .8 : 1), alto: this.gente.map((g, i) => !!g && (g.tipo !== 'bot' || (this.en[i] >= FUERTE && this.nivel > 0 && this.az() < .15))) }) }
   get n() { return NIVEL[this.nivel] }
   /* ---- host: punto a punto ---- */
   empieza(T) { this.T = T; this.modo === 'entreno' ? this.lanzador(T + 1.5) : this.entra(T) }
@@ -79,6 +79,7 @@ export class Partido {
     }
   }
   bola() { const T = this.T; if (this.tiro && (this.fase === 'juego' || this.fase === 'punto' || this.fase === 'fin' || this.fase === 'pausa')) return T < this.tiro.c.t0 + this.tiro.c.N * F.DT ? F.enTiempo(this.tiro.c, T) : null; if (this.fase === 'saque' && this.sq) { const P = this.sq.q.P, h = Math.abs(Math.sin(T * 4.2)); return [P[0], this.cola ? P[1] : .06 + h * .85, P[2]] } return null }
+  salto(i) { const o = this.tiro, m = o && this.fase === 'juego' && o.m && o.m.rec === i ? o.m : null, w = this.sw[i], [y, t] = m ? [m.y, m.ti] : w ? [w.P[1], w.T] : [0, 0], f = Math.abs(this.T - t) / .24; return y > 1.95 && f < 1 ? Math.min(.38, (y - 1.9) * .75) * (1 - f * f) : 0 }
   /* mano de cada jugador para dibujarlo. viva: mano real vista por la cámara */
   mano(i) {
     const T = this.T, o = this.tiro, m = o && this.fase === 'juego' && o.m && o.m.rec === i ? o.m : null, z = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }), S = v => v * v * (3 - 2 * v), can = this.cansado[i], listo = can ? { x: .4, y: -.85, z: .25 } : { x: .45, y: -.45, z: .36 }, w = this.sw[i], v = this.vivas[i], real = v && T - v.T < .6, r = real ? { x: v.x, y: v.y, z: .3 } : listo;

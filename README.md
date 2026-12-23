@@ -10,7 +10,7 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 
 El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si la bola pasa, se gira y la sigue: se puede jugar después del cristal, hasta el segundo bote.
 
-**Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede sacar de la pista manteniendo el brazo arriba, o el botón pulsado, y rematando. Si baja mucho, el jugador se cansa.
+**Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede sacar de la pista levantando el brazo: remata solo al llegar, sin esperar al bote. Con ratón, manteniendo pulsado y soltando. Si baja mucho, el jugador se cansa.
 
 **Retraso de la cámara:** el juego mide lo que tardan la cámara y el análisis y cierra el aro ese tiempo antes. Además aprende si el jugador suele ir pronto o tarde (`sesgo`, en los ajustes guardados).
 

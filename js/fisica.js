@@ -32,7 +32,8 @@ export function intercepta(c, t, pos, op = {}) {
   const e = 1 - equipo(t.by), s = lado(e); if (!c.buena || t.pc) return null; const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => v.k === 'cristal'), tc = cris ? cris.t : 1e9; let m = null;
   for (const q of lista) for (let i = op.desde ? Math.max(30, Math.ceil((op.desde + .24 - c.t0) / DT)) : 30; i < c.N; i += 3) {
     const T = c.t0 + i * DT; if (T > c.fin.t - .06) break; const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2]; if (z * s < .35 || abs(x) > 4.95 || y < .3 || y > 2.6) continue; const vol = c.bote1 === null || T < c.bote1; if (vol && t.saque) continue;
-    const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - c.t0 - (t.tipo === 'remate' ? .4 : .1)), queda = c.fin.t - T; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; if (op.alto && op.alto[q] && y > 1.8 && y < 2.45 && abs(z) < 7) k -= 1.9; else if (y > 1.75) k += vol && abs(z) < 6.5 ? -.75 : .5; if (abs(z) > 9.2) k += .5; if (T > tc && !op.desde) k += .55; // primero, antes del cristal; si se escapa, después
+    const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - c.t0 - (t.tipo === 'remate' ? .4 : .1)), queda = c.fin.t - T; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; if (op.alto && op.alto[q] && y > 1.8 && y < 2.5 && abs(z) < 8.8) k -= vol ? (abs(z) > 6 ? 1.6 : .15) + 2.4 : 1.7; // bola alta: mejor al vuelo, sin esperar al bote
+     else if (y > 1.75) k += vol && abs(z) < 6.5 ? -.75 : .5; if (abs(z) > 9.2) k += .5; if (T > tc && !op.desde) k += .55; // primero, antes del cristal; si se escapa, después
     if (!m || k < m.k) m = { k, rec: q, ti: T, ap: max(0, falta), x, y, z, vol } }
   return m && m.ap < .35 ? m : null;
 }
@@ -40,7 +41,7 @@ export function intercepta(c, t, pos, op = {}) {
 /* pc: remate a plena energía (fuerte), que bota y se va por encima del fondo («por cuatro»)
    construye un golpe: aim −1..1 (derecha del que golpea positiva), pot 0..1, cal 0..1 calidad, az() azar */
 export function golpe({ P, by, t0, tipo, aim, pot, cal, az = Math.random, saque = null, fuerte = false }) {
-  const d = -lado(equipo(by)), r = () => az() * 2 - 1, mal = 1 - cal, pc = tipo === 'remate' && fuerte && pot > .7 && cal > .5 && abs(P[2]) < 7.2 && P[1] > 1.6; let x, z, T; aim = max(-1, min(1, aim)); pot = max(0, min(1, pot));
+  const d = -lado(equipo(by)), r = () => az() * 2 - 1, mal = 1 - cal, pc = tipo === 'remate' && fuerte && pot > .7 && cal > .5 && abs(P[2]) < 9 && P[1] > 1.6; let x, z, T; aim = max(-1, min(1, aim)); pot = max(0, min(1, pot));
   if (saque) { x = saque.sx * (2.5 + saque.sx * -d * aim * 1.7) + r() * (.25 + mal * 1.6); z = d * (4.9 + pot * 1.3 + r() * (.25 + mal * 1.6)); T = abs(z - P[2]) / (12 + 6 * pot) }
   else if (tipo === 'globo') { x = -d * aim * 3.3 + r() * (.4 + mal * 2); z = d * (7.6 + pot * .9 + r() * (.4 + mal * 4.6)); T = 1.75 + .35 * pot }
   else if (pc) { x = -d * aim * 2.4; z = d * 4.6; T = abs(z - P[2]) / 23 }
