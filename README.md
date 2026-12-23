@@ -38,6 +38,8 @@ Se importa el repositorio tal cual (preajuste «Other», sin comando de compilac
 | `js/escena.js` | Pista, club, público y movimiento de los jugadores en 3D |
 | `js/figura.js`, `tools/cuerpo.mjs` | Cuerpos de los jugadores y del público. La herramienta genera `assets/cuerpo.bin` con fórmulas, sin modelos ajenos: `node tools/cuerpo.mjs` |
 | `js/efectos.js` | Brillo, reflejos, arena, huellas y follaje |
+| `js/torneo.js` | Competición eliminatoria: cuadro, rondas y resultados |
+| `js/retos.js` | Retos, medallas y contadores del perfil |
 | `js/tele.js` | Repeticiones y planos entre puntos |
 | `js/red.js`, `api/sala.js` | Conexión entre navegadores y salas |
 | `js/main.js` | Pantallas y controles |
@@ -63,3 +65,7 @@ No hay servidor de retransmisión (TURN), así que en algunas redes de empresa o
 **Gráficos:** en Normal tiene prioridad la rapidez. Alta añade el brillo de los focos y la pista reflejada en el cristal del fondo; si el equipo no puede con ello, el juego vuelve solo a Normal.
 
 **Repeticiones:** los mejores puntos se repiten a cámara lenta. Se saltan tocando la pantalla y se quitan en Ajustes.
+
+**Retos:** 25 retos con medallas de bronce, plata y oro, en «Perfil y retos». El progreso se guarda en el navegador (`localStorage`, clave `porcuatro-retos`), así que no pasa de un dispositivo a otro.
+
+**Competición:** eliminatoria de 2, 3 o 4 partidos contra parejas de la máquina. Se guarda entre partidos en el navegador (clave `porcuatro-copa`).
