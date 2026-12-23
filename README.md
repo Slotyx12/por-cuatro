@@ -1,0 +1,49 @@
+# Por cuatro
+
+Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay entrenamiento, partido contra la máquina y partidas online para hasta 4 personas (los sitios libres los ocupa la máquina).
+
+## Jugar
+
+- **Cámara:** gesto de lado a lado, golpe normal; de abajo arriba, globo; bola alta, remate. La velocidad del gesto es la fuerza y ladear el cuerpo dirige la bola.
+- **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Botón derecho o deslizar hacia arriba, globo.
+- **Teclado:** Espacio golpea, Mayúsculas + Espacio globo, flechas para dirigir.
+
+El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra.
+
+## Probar en local
+
+```
+node tools/servidor.js     # http://localhost:6173, con una base de datos de mentira para las salas
+npm test
+```
+
+Hace falta Node 20 o posterior. No hay dependencias que instalar ni paso de compilación.
+
+## Publicar en Vercel
+
+Se importa el repositorio tal cual (preajuste «Other», sin comando de compilación). Las partidas online necesitan una base de datos Redis de Upstash conectada al proyecto (Storage → Upstash → Redis). La función usa `KV_REST_API_URL` y `KV_REST_API_TOKEN`, o sus equivalentes `UPSTASH_REDIS_REST_*`. Sin ella, el resto del juego funciona y el online avisa de que no está activado.
+
+## Cómo funciona
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/fisica.js` | Trayectoria de la bola, rebotes, quién llega y construcción de cada golpe |
+| `js/reglas.js` | Puntuación con punto de oro |
+| `js/partido.js` | Desarrollo del partido, máquina y mensajes online |
+| `js/gestos.js` | Cámara, MediaPipe y detección de golpes |
+| `js/escena.js` | Dibujo en 3D |
+| `js/red.js`, `api/sala.js` | Conexión entre navegadores y salas |
+| `js/main.js` | Pantallas y controles |
+
+Quien crea la partida la dirige. Cada golpe viaja como un único mensaje y todos calculan la misma trayectoria.
+
+## Privacidad
+
+La imagen de la cámara se analiza en el dispositivo; no se graba ni se envía. En las partidas online los navegadores se conectan directamente entre sí, por lo que los participantes pueden llegar a conocer la dirección IP de los demás. Para establecer la conexión se usan los servidores STUN públicos de Google. La base de datos guarda durante segundos o pocos minutos el código de la sala, los nombres y los datos de conexión.
+
+No hay servidor de retransmisión (TURN), así que en algunas redes de empresa o de móvil la conexión directa puede fallar.
+
+## Componentes de terceros
+
+- [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.5.0 y modelo Pose Landmarker Lite, de Google. Apache 2.0 (`vendor/mediapipe/LICENSE` y `NOTICE`).
+- [three.js](https://threejs.org) r128. MIT.

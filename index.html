@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Por cuatro · pádel con tu cámara</title><meta name="description" content="Pádel en el navegador: tu brazo es la pala. Juega contra la máquina o crea una partida online para hasta 4 personas."><meta name="theme-color" content="#14453a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314453a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23e9f23c'/%3E%3Cpath d='M9 11q7 5 14 0M9 21q7-5 14 0' fill='none' stroke='%2314453a' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilo.css"></head><body data-v="menu">
+<canvas id="pista" aria-label="Pista de pádel"></canvas>
+<div id="juego">
+  <div id="marca" aria-live="off"></div><div id="aviso" role="status"></div><div id="nota"></div><div id="ayuda"></div><div id="potencia"><i></i></div>
+  <button id="salir" class="chico">Salir</button>
+</div>
+<figure id="camara"><canvas width="320" height="240"></canvas><figcaption></figcaption></figure><video id="video" playsinline muted></video>
+<main>
+  <section data-p="menu">
+    <h1>Por <br>cuatro</h1><p class="lema">Pádel con tu cámara. Tu brazo es la pala.</p>
+    <nav><button data-a="entreno" class="pral">Entrenar</button><button data-a="solo">Partido contra la máquina</button><button data-a="crear">Crear partida online</button><button data-a="unirse">Unirme a una partida</button></nav>
+    <button data-a="ajustes" class="texto">Ajustes y controles</button>
+  </section>
+  <section data-p="solo"><h2>Contra la máquina</h2><p>Juegas con una pareja que lleva el ordenador.</p><div class="grupo" data-o="nivel"></div><div class="grupo" data-o="meta"></div><button data-a="jugarsolo" class="pral">Jugar</button><button data-a="menu" class="texto">Volver</button></section>
+  <section data-p="ajustes"><h2>Ajustes</h2><div class="grupo" data-o="control"></div><div class="grupo" data-o="zurdo"></div><div class="grupo" data-o="voz"></div><div class="grupo" data-o="son"></div><button data-a="recalibra">Volver a calibrar la cámara</button>
+    <details><summary>Cómo se juega</summary><p>Corres solo hacia la bola. Cuando el aro blanco se cierra sobre ella y se pone amarillo, golpea.</p><p><b>Con cámara:</b> un gesto de lado a lado es un golpe normal; de abajo arriba, un globo; si la bola llega alta, remate. Más rápido, más fuerte. Mueve el cuerpo a un lado para dirigirla hacia allí.</p><p><b>Con ratón:</b> mantén pulsado para cargar fuerza y suelta para golpear. Botón derecho, globo. La bola va hacia donde esté el cursor.</p><p><b>Con teclado:</b> Espacio golpea, Mayúsculas + Espacio hace globo y las flechas dirigen.</p><p><b>En pantalla táctil:</b> mantén y suelta. Si deslizas hacia arriba, globo.</p></details>
+    <button data-a="menu" class="texto">Volver</button></section>
+  <section data-p="unirse"><h2>Unirme</h2><label>Tu nombre<input id="nom2" class="nom" maxlength="14" autocomplete="nickname"></label><form id="fcod"><label>Código de la partida<input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"></label><button class="pral">Entrar</button></form><p id="errU" class="error" role="alert"></p><h3>Partidas abiertas</h3><ul id="lista"></ul><button data-a="menu" class="texto">Volver</button></section>
+  <section data-p="crear"><h2>Crear partida</h2><label>Tu nombre<input id="nom1" class="nom" maxlength="14" autocomplete="nickname"></label><div class="grupo" data-o="publica"></div><button data-a="creasala" class="pral">Crear</button><p id="errC" class="error" role="alert"></p><button data-a="menu" class="texto">Volver</button></section>
+  <section data-p="sala"><h2 id="tsala">Partida</h2><button id="codigo" title="Copiar el enlace"></button><p id="copia" class="menor"></p><div id="sitios"></div><div class="grupo solohost" data-o="nivel"></div><div class="grupo solohost" data-o="meta"></div><button data-a="empezar" class="pral solohost">Empezar</button><p id="espera" class="soloinv">Empieza cuando lo diga quien creó la partida.</p><button data-a="dejar" class="texto">Salir de la partida</button></section>
+  <section data-p="calibra"><h2>Prepara la cámara</h2><p id="ctexto"></p><div class="pasos"><i></i><i></i><i></i><i></i></div><p class="menor">La imagen se analiza en tu dispositivo. No se graba ni se envía a nadie, tampoco en las partidas online.</p><button data-a="sincamara">Jugar con ratón o teclado</button><button data-a="cancelacal" class="texto">Volver</button></section>
+  <section data-p="fin"><h2 id="tfin"></h2><p id="rfin"></p><button data-a="otra" class="pral solohost">Otro partido</button><p class="soloinv">La revancha la lanza quien creó la partida.</p><button data-a="dejar" class="texto">Volver al menú</button></section>
+</main>
+<noscript>Este juego necesita JavaScript.</noscript>
+<script src="vendor/three-r128.min.js"></script><script type="module" src="js/main.js"></script></body></html>
