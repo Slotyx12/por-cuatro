@@ -9,7 +9,7 @@ export class Partido {
   /* gente: 4 de {tipo:'yo'|'bot'|'red', nombre, zurdo, camara} o null · manda(msg): a los demás · avisa(k,datos): a la pantalla */
   constructor(o) { Object.assign(this, { mn: [], ld: [], host: true, yo: 0, modo: 'partido', nivel: 1, meta: 3, manda() { }, avisa() { }, az: Math.random }, o); this.m = M.nuevo(this.meta); this.fase = 'espera'; this.id = 0; this.tiro = null; this.cola = null; this.T = null; this.pos = [[2.5, -7], [-2.5, -7], [-2.5, 7], [2.5, 7]].map(p => p.slice()); this.pos[0][0] = -2.5; this.pos[1][0] = 2.5; this.vel = [0, 0, 0, 0].map(() => [0, 0]); this.sw = [null, null, null, null]; this.vivas = {}; this.lis = [1, 1, 1, 1]; this.en = [.7, .7, .7, .7]; this.cansado = [false, false, false, false]; this.mira = [0, 0, Math.PI, Math.PI]; if (this.modo === 'partido') this.pos = [0, 1, 2, 3].map(i => [Math.sign(this.casa(i)) * (6.7 + (i & 1) * .3), lado(equipo(i)) * .65]); this.stats = { golpes: 0, racha: 0, mejor: 0, bolas: 0 } }
   casa(i) { return ((i & 1) ? 1 : -1) * 2.5 * lado(equipo(i)) }
-  busca(c, t, desde) { return F.intercepta(c, t, this.pos.map((p, i) => this.gente[i] ? p : [99, 99]), { desde, vel: this.cansado.map(x => x ? .8 : 1), alto: this.gente.map((g, i) => !!g && (g.tipo !== 'bot' || (this.en[i] >= FUERTE && this.nivel > 0 && this.az() < .15))) }) }
+  busca(c, t, desde) { return F.intercepta(c, t, this.pos.map((p, i) => this.gente[i] ? p : [99, 99]), { desde, vel: this.cansado.map(x => x ? .8 : 1), casa: [0, 1, 2, 3].map(i => Math.sign(this.casa(i))), alto: this.gente.map((g, i) => !!g && (g.tipo !== 'bot' || (this.gente[i ^ 1] && this.gente[i ^ 1].tipo !== 'bot' && !this.cansado[i] && this.az() < .6) || (this.en[i] >= FUERTE && this.nivel > 0 && this.az() < .15))) }) }
   get n() { return NIVEL[this.nivel] }
   /* ---- host: punto a punto ---- */
   empieza(T) { this.T = T; this.modo === 'entreno' ? this.lanzador(T + 1.5) : this.entra(T) }
@@ -64,8 +64,8 @@ export class Partido {
       else if (this.fase === 'fin') { v = 2.2; if (T < this.Tn + 1.8) { x = p[0]; z = p[1] } else if (Math.abs(p[0]) > 4.3 && Math.abs(p[1]) < .95) { x = sx * 7.4; z = s * .65 } else { x = sx * 4.5; z = s * .65 } } // salen por la puerta
       else if (juego) {
         if (m && !this.cola) {
-          if (T < m.ti + .06) { const dom = (this.gente[i].zurdo ? -1 : 1) * s, vi = this.vivas[i]; let l = Math.abs(m.x - p[0]) < .25 ? dom : Math.sign(m.x - p[0]); if (vi && T - vi.T < .5 && Math.abs(vi.x) > .2 && m.ti - T > .4) l = vi.x > 0 ? dom : -dom; x = lim(m.x - l * .62, -4.7, 4.7); z = s * lim(Math.abs(m.z) + .2, .7, 9.6); const d = Math.hypot(x - p[0], z - p[1]), q = m.ti - T - .05; v = lim(d / Math.max(.05, q), 2.4, 7.5) }
-          else { const f = F.enTiempo(o.c, T + .4); x = lim(f[0] - Math.sign(f[0] - p[0]) * .6, -4.6, 4.6); z = s * lim(Math.abs(f[2]), .8, 9.4); v = 4.6 } // se le ha pasado: va tras ella
+          if (T < m.ti + .06) { const dom = (this.gente[i].zurdo ? -1 : 1) * s, vi = this.vivas[i]; let l = Math.abs(m.x - p[0]) < .25 ? dom : Math.sign(m.x - p[0]); if (vi && T - vi.T < .5 && Math.abs(vi.x) > .2 && m.ti - T > .4) l = vi.x > 0 ? dom : -dom; x = lim(m.x - l * .62, -4.7, 4.7); if (m.x * sx > -.25 && x * sx < -.1 && this.gente[i ^ 1]) x = -sx * .1; z = s * lim(Math.abs(m.z) + .2, .7, 9.6); const d = Math.hypot(x - p[0], z - p[1]), q = m.ti - T - .05; v = lim(d / Math.max(.05, q), 2.4, 7.5) }
+          else { const f = F.enTiempo(o.c, T + .4); x = lim(f[0] - Math.sign(f[0] - p[0]) * .6, -4.6, 4.6); if (x * sx < .3 && this.gente[i ^ 1]) x = sx * .3; z = s * lim(Math.abs(f[2]), .8, 9.4); v = 4.6 } // se le ha pasado: va tras ella
           sigue = true }
         else if (equipo(o.t.by) === e) z = s * (o.t.tipo === 'globo' || o.t.tipo === 'remate' ? 3.2 : Math.abs(p[1]) < 5 ? 3.4 : 5.8);
         else { const k = o.m; z = s * (o.t.tipo === 'globo' ? 7.4 : k && Math.abs(k.z) < 5 ? 3.5 : 6.9); if (k) x += lim((k.x - casa) * .22, -1, 1) }

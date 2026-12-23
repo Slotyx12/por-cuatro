@@ -25,3 +25,10 @@ test('el gesto del golpe da media vuelta: empieza al lado del cuerpo, pasa por l
     const q = gesto(zona, false, tipo), an = k => { const h = q(k); return Math.atan2(h.z + .1, h.x * .55) }; let suma = 0; for (let k = -1; k < 1; k += .02) { const d = an(k + .02) - an(k); suma += Math.atan2(Math.sin(d), Math.cos(d)) } assert.ok(Math.abs(suma) > 170 * Math.PI / 180 && Math.abs(suma) < 215 * Math.PI / 180, 'giro ' + suma); const c = q(0); for (const e of 'xyz') assert.ok(Math.abs(c[e] - zona[e]) < 1e-6); if (zona.x > 0) { assert.ok(q(-1).x > .4 && q(-1).z < 0); assert.ok(q(1).x < 0 && q(1).z > .05) } }
   const r = gesto({ x: .3, y: 1, z: .2 }, true, 'remate'); assert.ok(r(-1).z < 0 && r(1).y < -.8 && r(1).z > 0);
 });
+test('cada uno juega en su lado y solo cruza si el compañero no llega', async () => {
+  const F = await import('../js/fisica.js'), casa = [-1, 1, 1, -1]; let bolas = 0, altas = 0, cruza = 0;
+  for (let i = 0; i < 900; i++) { const t = F.golpe({ P: [Math.random() * 8 - 4, 1, 7], by: 2, t0: 0, tipo: i % 2 ? 'globo' : 'drive', aim: Math.random() * 2 - 1, pot: Math.random() * .6, cal: 1, az: Math.random }), c = F.trayecto(t), alto = [true, false, false, false];
+    const m = F.intercepta(c, t, [[-2.5, -5], [2.5, -5], [2.5, 7], [-2.5, 7]], { casa, alto }); if (m) { bolas++; if (m.y > 1.6) altas++; const suyo = m.x * casa[m.rec] > -.25, solo = suyo || F.intercepta(c, t, [[99, 99], [2.5, -5], [2.5, 7], [-2.5, 7]].map((p, k) => k === m.rec ? [99, 99] : k < 2 ? [casa[k] * 2.5, -5] : p), { casa, alto }); assert.ok(suyo || !solo || solo.x * casa[solo.rec] < -.25, 'invade sin necesidad') }
+    const n = F.intercepta(c, t, [[-1, -5], [2.5, 60], [2.5, 7], [-2.5, 7]], { casa, alto }); if (n && n.rec === 0 && n.x > .5) cruza++ }
+  assert.ok(bolas > 600 && altas > 40 && cruza > 40, [bolas, altas, cruza].join());
+});

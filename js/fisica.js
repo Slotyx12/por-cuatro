@@ -31,13 +31,15 @@ export function enTiempo(c, T) { const f = max(0, min(c.N - 1.001, (T - c.t0) / 
 /* quién llega, cuándo y dónde: pos = [[x,z]×4] */
 /* op.desde: solo a partir de ese momento (segunda oportunidad) · op.alto[q]: prefiere la bola alta · op.vel[q]: 1 fresco, menos cansado */
 export function intercepta(c, t, pos, op = {}) {
-  const e = 1 - equipo(t.by), s = lado(e); if (!c.buena) return null; const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => v.k === 'cristal' || v.k === 'valla'), tc = cris ? cris.t : 1e9; let m = null;
+  const e = 1 - equipo(t.by), s = lado(e); if (!c.buena) return null; const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => v.k === 'cristal' || v.k === 'valla'), tc = cris ? cris.t : 1e9; let m = null, propia = null;
   for (const q of lista) for (let i = op.desde ? Math.max(30, Math.ceil((op.desde + .24 - c.t0) / DT)) : 30; i < c.N; i += 3) {
     const T = c.t0 + i * DT; if (T > c.fin.t - .06) break; const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2]; if (z * s < .35 || abs(x) > 4.95 || y < .3 || y > 2.6) continue; const vol = c.bote1 === null || T < c.bote1; if (vol && t.saque) continue; if (t.pc && (vol || (T < tc + .05 && T < c.bote1 + .7))) continue; // un remate a tope solo se alcanza cuando vuelve de la pared
    
     const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - c.t0 - (t.tipo === 'remate' ? .4 : .1)), queda = c.fin.t - T; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; if (op.alto && op.alto[q] && y > 1.8 && y < 2.5 && abs(z) < 8.8) k -= vol ? (abs(z) > 6 ? 1.6 : .15) + 2.4 : 1.7; // bola alta: mejor al vuelo, sin esperar al bote
      else if (y > 1.75) k += vol && abs(z) < 6.5 ? -.75 : .5; if (abs(z) > 9.2) k += .5; if (T > tc && !op.desde && !t.pc) k += .55; // primero, antes del cristal; si se escapa, después
-    if (!m || k < m.k) m = { k, rec: q, ti: T, ap: max(0, falta), x, y, z, vol } }
+    if (!m || k < m.k) m = { k, rec: q, ti: T, ap: max(0, falta), x, y, z, vol }
+    if (op.casa && falta < .35 && x * op.casa[q] > -.25 && (!propia || k < propia.k)) propia = { k, rec: q, ti: T, ap: max(0, falta), x, y, z, vol } }
+  if (propia) return propia; // cada uno en su lado: solo se cruza al del compañero si este no llega
   return m && m.ap < .35 ? m : null;
 }
 
