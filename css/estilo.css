@@ -25,3 +25,5 @@ details{font-size:15px}details p{margin-top:8px}summary{cursor:pointer;font-weig
 @media(max-height:480px) and (min-width:560px){#energia{width:170px;font-size:12px;padding:5px 9px 7px}#ayuda{max-width:44vw}}
 
 #pista{transition:filter .6s}body.fundido #pista{filter:brightness(0)}
+#rep{display:none;position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--bola);color:var(--tinta);font:700 24px/1 var(--l);padding:9px 16px 7px;border-radius:4px}body.repite #rep{display:block}body.repite :is(#aviso,#ayuda,#nota,#energia){visibility:hidden}
+#rep{pointer-events:none;text-align:center}#rep small{display:block;font:400 13px/1.2 var(--t);margin-top:2px}

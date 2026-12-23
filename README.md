@@ -35,7 +35,10 @@ Se importa el repositorio tal cual (preajuste «Other», sin comando de compilac
 | `js/reglas.js` | Puntuación con punto de oro |
 | `js/partido.js` | Desarrollo del partido, máquina y mensajes online |
 | `js/gestos.js` | Cámara, MediaPipe y detección de golpes |
-| `js/escena.js` | Dibujo en 3D |
+| `js/escena.js` | Pista, club, público y movimiento de los jugadores en 3D |
+| `js/figura.js`, `tools/cuerpo.mjs` | Cuerpos de los jugadores y del público. La herramienta genera `assets/cuerpo.bin` con fórmulas, sin modelos ajenos: `node tools/cuerpo.mjs` |
+| `js/efectos.js` | Brillo, reflejos, arena, huellas y follaje |
+| `js/tele.js` | Repeticiones y planos entre puntos |
 | `js/red.js`, `api/sala.js` | Conexión entre navegadores y salas |
 | `js/main.js` | Pantallas y controles |
 
@@ -51,7 +54,12 @@ No hay servidor de retransmisión (TURN), así que en algunas redes de empresa o
 
 - [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.5.0 y modelo Pose Landmarker Lite, de Google. Apache 2.0 (`vendor/mediapipe/LICENSE` y `NOTICE`).
 - [three.js](https://threejs.org) r128. MIT.
+- Cielos y texturas de [Poly Haven](https://polyhaven.com). CC0.
 
 **Pista:** verde con arena o azul, a elegir en Ajustes.
 
 **Hora del día:** cada partido empieza de mañana, de tarde o de noche con los focos encendidos, y la luz avanza con los juegos. En Ajustes se puede fijar. Online la marca quien crea la partida.
+
+**Gráficos:** en Normal tiene prioridad la rapidez. Alta añade el brillo de los focos y la pista reflejada en el cristal del fondo; si el equipo no puede con ello, el juego vuelve solo a Normal.
+
+**Repeticiones:** los mejores puntos se repiten a cámara lenta. Se saltan tocando la pantalla y se quitan en Ajustes.

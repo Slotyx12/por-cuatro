@@ -1,6 +1,6 @@
 // El partido. Lo dirige quien crea la partida (host); los demás reproducen lo que les llega.
 // Cada golpe viaja como un único mensaje y cada navegador calcula la misma trayectoria.
-import * as F from './fisica.js'; import * as M from './reglas.js';
+import { LARGA } from './tele.js'; import * as F from './fisica.js'; import * as M from './reglas.js';
 export const FUERTE = .5, CANSADO = .2; // energía para sacar la bola de la pista y para empezar a notar el cansancio
 const TIPOS = ['drive', 'liftada', 'picada', 'globo', 'remate'];
 const { lado, equipo, pareja, VENTANA } = F, lim = (v, a, b) => Math.min(b, Math.max(a, v)), num = v => typeof v === 'number' && isFinite(v);
@@ -38,7 +38,7 @@ export class Partido {
     else if (d.k === 'foto') { if (d.fase === 'saque') this.pon({ ...d }); else { this.m = d.m; this.id = d.id; this.fase = d.fase; this.cola = null; this.sq = { s: d.s, q: d.q }; if (d.tiro) this.aplica(d.tiro.t, d.tiro.m, null, d.id) } this.corrige(d.pos, d.en) } else if (d.k === 'punto') this.cierra(d);
   }
   corrige(p, en) { if (en) en.forEach((v, i) => { if (num(v)) this.en[i] += (v - this.en[i]) * (i === this.yo ? .25 : 1) }); if (p) p.forEach((q, i) => { const a = this.pos[i], k = Math.hypot(a[0] - q[0], a[1] - q[1]) > 1.6 ? 1 : .5; a[0] += (q[0] - a[0]) * k; a[1] += (q[1] - a[1]) * k }) }
-  cierra(d) { const antes = this.m; this.m = d.m; this.fase = d.m.gana !== null ? 'fin' : 'punto'; this.gana = d.gana; this.por = d.por; this.Tn = d.T; this.avisa('punto', { ...d, antes, tiro: this.tiro }) }
+  cierra(d) { const antes = this.m; this.m = d.m; this.fase = d.m.gana !== null ? 'fin' : 'punto'; this.gana = d.gana; this.por = d.por; this.Tc = this.T ?? d.T; this.Tn = d.T + (d.rep ? LARGA - 2.6 : 0); this.avisa('punto', { ...d, antes, tiro: this.tiro }) }
   /* ---- un paso ---- */
   paso(T) {
     const dt = lim(this.T === null ? 0 : T - this.T, 0, .25); this.T = T; const c = this.cola; if (c && T >= c.t.t0) this.aplica(c.t, c.m, c.c, c.id);
@@ -52,7 +52,7 @@ export class Partido {
     if (m && !o.seg && !this.cola && T > m.ti + .26 + (g && g.tipo === 'red' ? .14 : 0)) { o.seg = true; const q = this.busca(o.c, o.t, T); if (q) { o.antes = m.rec; o.previa = m; o.m = q; this.manda({ k: 'otra', id: this.id, m: q }); this.avisa('otra', q); if (this.gente[q.rec].tipo === 'bot') this.piensa(q, true); return } }
     if (this.cola || T < o.c.fin.t + (g && g.tipo === 'red' ? .35 : 0)) return; const f = o.c.fin;
     if (this.modo === 'entreno') { if (o.t.by === 2) { this.stats.racha = 0; this.avisa('fallo') } else this.avisa('entro', f); return this.lanzador(T + .9) }
-    const falta = f.por === 'saque' || (o.t.saque && f.gana !== equipo(o.t.by)); const d = { k: 'punto', m: falta ? M.falta(this.m) : M.punto(this.m, f.gana), gana: falta && this.m.intento === 1 ? null : f.gana, por: falta ? 'saque' : f.por, T }; this.cierra(d); this.manda(d);
+    const falta = f.por === 'saque' || (o.t.saque && f.gana !== equipo(o.t.by)); const d = { k: 'punto', m: falta ? M.falta(this.m) : M.punto(this.m, f.gana), gana: falta && this.m.intento === 1 ? null : f.gana, por: falta ? 'saque' : f.por, T }; if (!falta && this.repite && T - (this.Tr ?? -99) > 30 && ((this.pel || 0) >= 9 || /^por (tres|cuatro)$/.test(f.por) || (o.t.tipo === 'remate' && f.gana === equipo(o.t.by)))) { d.rep = true; this.Tr = T } this.cierra(d); this.manda(d);
   }
   ladoDe(s, x) { const zur = this.gente[s] && this.gente[s].zurdo ? -1 : 1; return (x - this.pos[s][0]) * lado(equipo(s)) * zur >= 0 ? 1 : -1 } // 1: lado de la derecha
   /* corre a su sitio; con cámara, se coloca de derecha o de revés según dónde tengas la mano */
