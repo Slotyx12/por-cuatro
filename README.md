@@ -17,9 +17,9 @@ El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si
 
 **Botes:** la bola se frena con el aire, pierde altura en cada bote y el roce con la arena y el cristal le quita velocidad.
 
-**A la desesperada:** si no se llega corriendo, el jugador se estira o se tira en plancha. El golpe sale flojo y tarda un momento en levantarse. La máquina también lo hace.
+**A la desesperada:** solo si no se llega corriendo, el jugador se estira o se tira en plancha. El golpe sale flojo y tarda un momento en levantarse. La máquina también lo hace.
 
-**Contrapared:** si la bola ya ha pasado y va hacia el cristal propio, se golpea contra él y vuelve por encima de la red.
+**Contrapared:** si la bola ha pasado al jugador y queda entre él y su cristal, se gira, la golpea contra el cristal y vuelve por encima de la red. También sale si se golpea tarde con la bola ya detrás.
 
 **Tiempo:** cada partido puede tener buen tiempo, viento (solo se ve) o la pista mojada, donde la bola bota menos y resbala más. Online lo marca quien crea la partida. Se elige en Ajustes.
 
