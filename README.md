@@ -9,8 +9,6 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 - **Pala en llamas:** cada cuatro toques seguidos sin perder un punto hay un 30 % de posibilidades de que la pala se caliente. Se enciende cuando te llega la siguiente bola y dura 3 segundos. Si golpeas antes de que se apague, la bola sale en llamas y gana el punto. Se puede quitar en Ajustes.
 - **Teclado:** Espacio golpea y las flechas eligen: lados, liftada; abajo, picada; arriba, globo.
 
-**Red o fondo:** el jugador se coloca solo, pero se puede decidir: con cámara, un paso hacia ella sube a la red y un paso atrás se queda al fondo; sin cámara, teclas W y S o los botones. Se quita en Ajustes.
-
 El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si la bola pasa, se gira y la sigue: se puede jugar después del cristal, hasta el segundo bote.
 
 **Saque:** la bola bota a tu lado y la barra de fuerza sube y baja. Cuentan los dos en el instante del golpe: con la bola arriba y la barra llena sale rápido, profundo y difícil de restar (puede ser punto directo); con la bola baja o poca fuerza aumenta el riesgo de red, de saque largo o de ir directo a la pared lateral. Con ratón o teclado se saca al pulsar; con cámara, al hacer el gesto, descontando su retraso.
