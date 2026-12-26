@@ -9,7 +9,7 @@ const esValla = (y, z) => abs(z) < 6 || y > (abs(z) < 8 ? 2 : 3), raro = (a, b, 
 
 /* El aire frena la bola con el cuadrado de la velocidad. Al botar pierde altura (más cuanto más fuerte cae) y el roce con la arena le quita avance. */
 export const AIRE = .019; const frena = (vn, vt, mu, tope) => vt > 1e-6 ? 1 - min(mu * vn / vt, tope) : 1;
-const SUELO = { liftada: [.84, .4, .24], picada: [.62, .5, .3] }, PLANA = [.8, .55, .34]; // rebote en parado, roce y lo más que frena
+const SUELO = { liftada: [.84, .4, .24], picada: [.62, .5, .3], bandeja: [.62, .5, .3], vibora: [.6, .42, .26], dejada: [.5, .65, .5] }, PLANA = [.8, .55, .34]; // rebote en parado, roce y lo más que frena
 
 /* trayectoria completa de un golpe {by, t0, P, V, saque} hasta que muere el punto */
 export function trayecto(t) {
@@ -40,7 +40,7 @@ export function intercepta(c, t, pos, op = {}) {
   for (const q of lista) for (let i = op.desde ? Math.max(30, Math.ceil((op.desde + .24 - c.t0) / DT)) : 30; i < c.N; i += 3) {
     const T = c.t0 + i * DT; if (T > c.fin.t - .06) break; const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2]; if (z * s < .35 || abs(x) > 4.95 || y < .3 || y > 2.6) continue; const vol = c.bote1 === null || T < c.bote1; if (vol && t.saque) continue; if (op.solo && (op.solo === 'volea' ? !vol : vol || (op.solo === 'cristal') !== T > tc)) continue; if (t.pc && (vol || (T < tc + .05 && T < c.bote1 + .7))) continue; // un remate a tope solo se alcanza cuando vuelve de la pared
    
-    const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - c.t0 - (t.tipo === 'remate' ? .4 : .1)), queda = c.fin.t - T; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; const si = op.sitio ? op.sitio[q] : 0; if (si) k += vol ? si > 0 ? -.6 : 1.3 : si < 0 && T > tc ? -.6 : 0; if (op.alto && op.alto[q] && y > 1.8 && y < 2.5 && abs(z) < 8.8) k -= vol ? (abs(z) > 6 ? 1.6 : .15) + 2.4 : 1.7; // bola alta: mejor al vuelo, sin esperar al bote
+    const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - c.t0 - ({ remate: .4, vibora: .2, bajada: .2 }[t.tipo] || .1)), queda = c.fin.t - T; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; const si = op.sitio ? op.sitio[q] : 0; if (si) k += vol ? si > 0 ? -.6 : 1.3 : si < 0 && T > tc ? -.6 : 0; if (op.alto && op.alto[q] && y > 1.8 && y < 2.5 && abs(z) < 8.8) k -= vol ? (abs(z) > 6 ? 1.6 : .15) + 2.4 : 1.7; // bola alta: mejor al vuelo, sin esperar al bote
      else if (y > 1.75) k += vol && abs(z) < 6.5 ? -.75 : .5; if (abs(z) > 9.2) k += .5; if (T > tc && !op.desde && !t.pc) k += .55; // primero, antes del cristal; si se escapa, después
     if (!m || k < m.k) m = { k, rec: q, ti: T, ap: max(0, falta), x, y, z, vol }
     if (op.casa && falta < .35 && x * op.casa[q] > -.25 && (!propia || k < propia.k)) propia = { k, rec: q, ti: T, ap: max(0, falta), x, y, z, vol } }
@@ -84,11 +84,16 @@ export function golpe({ P, by, t0, tipo, aim, pot, cal, az = Math.random, saque 
   else if (pc) { x = max(-4.3, min(4.3, -d * aim * 3.7 + r() * .4)); z = d * (4.6 - abs(aim) * 1.1); T = abs(z - P[2]) / 23 }
   else if (tipo === 'remate') { x = -d * aim * 4.1 + r() * (.3 + mal * 2.2); z = d * (5.4 + pot * 1.4 - abs(aim) * 1.6 + r() * (.4 + mal * 6)); T = abs(z - P[2]) / (19 + 11 * pot) }
   else if (tipo === 'picada') { x = -d * aim * 3.9 + r() * (.3 + mal * 3); z = d * (4.6 + 1.9 * pot + r() * (.4 + mal * 4.2)); T = abs(z - P[2]) / (11 + 14 * pot) }
+  // golpes propios del pádel. Bandeja: alta y cortada, al fondo y segura. Víbora: con efecto hacia la pared lateral. Dejada: muere junto a la red. Bajada: tras el cristal, fuerte y hacia abajo
+  else if (tipo === 'bandeja') { x = -d * aim * 3.6 + r() * (.3 + mal * 2); z = d * (7.2 + .9 * pot + r() * (.35 + mal * 3)); T = abs(z - P[2]) / (11 + 6 * pot) }
+  else if (tipo === 'vibora') { x = -d * (abs(aim) < .35 ? (efecto < 0 ? -.75 : .75) : aim) * 3.7 + r() * (.3 + mal * 2.4); z = d * (6.3 + pot + r() * (.35 + mal * 3.4)); T = abs(z - P[2]) / (13 + 8 * pot) }
+  else if (tipo === 'dejada') { x = -d * aim * 3.4 + r() * (.25 + mal * 1.5); z = d * (1.25 + 1.2 * pot + r() * (.12 + mal * 1.3)); T = .5 + abs(z - P[2]) * .07 }
+  else if (tipo === 'bajada') { x = -d * aim * 3.9 + r() * (.3 + mal * 3); z = d * (5.6 + 1.6 * pot + r() * (.4 + mal * 4)); T = abs(z - P[2]) / (13 + 13 * pot) }
   else { x = -d * aim * 3.9 + r() * (.3 + mal * 3); z = d * (5.9 + 2.2 * pot + r() * (.4 + mal * 4.2)); T = abs(z - P[2]) / (9.5 + 12.5 * pot) }
   // efecto: la liftada cae antes y se curva hacia donde va la mano; la picada pasa rasante
-  const lif = tipo === 'liftada', ax = lif ? -d * max(-1, min(1, efecto)) * 6 : 0, gx = lif ? 1.5 + 3 * pot : 0;
-  const libre = RED + (tipo === 'picada' ? .1 : .2) - mal * (tipo === 'remate' ? 1.5 : .75) * az();
-  return { by, t0, tipo, saque, pot, ...(pc ? { pc } : {}), P: P.slice(), ...(lif ? { E: [ax, gx] } : {}), V: pasaRed(P, [x, R, z], T, libre, ax, gx) };
+  const lif = tipo === 'liftada', vib = tipo === 'vibora', ax = lif ? -d * max(-1, min(1, efecto)) * 6 : vib ? (x > P[0] ? 4 : -4) : 0, gx = lif ? 1.5 + 3 * pot : vib ? 1 : 0;
+  const libre = RED + (tipo === 'picada' || tipo === 'dejada' ? .1 : .2) - mal * (tipo === 'remate' ? 1.5 : .75) * az();
+  return { by, t0, tipo, saque, pot, ...(pc ? { pc } : {}), P: P.slice(), ...(lif || vib ? { E: [ax, gx] } : {}), V: pasaRed(P, [x, R, z], T, libre, ax, gx) };
 }
 /* calidad según lo que te adelantas (−) o atrasas (+) */
 export const VENTANA = .38; export function calidad(err, ap = 0) { const a = abs(err), c = a < .13 ? 1 : 1 - (a - .13) / (VENTANA - .13) * .75; return max(.05, min(1, c)) * (1 - min(.6, ap * 1.3)) }

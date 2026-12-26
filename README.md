@@ -4,7 +4,7 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 
 ## Jugar
 
-- **Cámara:** la mano decide el golpe. De lado, liftada con curva; hacia abajo, picada; hacia arriba, globo; en diagonal, plana; bola alta, remate. Si empieza cruzada, revés. La velocidad del gesto es la fuerza y ladear el cuerpo ayuda a dirigir.
+- **Cámara:** la mano decide el golpe. De lado, liftada con curva; hacia abajo, picada; hacia arriba, globo; en diagonal, plana; bola alta, remate. Con poca fuerza el remate se queda en bandeja y hacia un lado sale víbora; hacia abajo, suave y cerca de la red, dejada; fuerte y alta tras el cristal, bajada. Si empieza cruzada, revés. La velocidad del gesto es la fuerza y ladear el cuerpo ayuda a dirigir.
 - **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Arrastrar al soltar elige el golpe en la misma dirección que con la mano. Botón derecho, globo.
 - **Teclado:** Espacio golpea y las flechas eligen: lados, liftada; abajo, picada; arriba, globo.
 
@@ -60,7 +60,8 @@ Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en lo
 | `js/premios.js` | Palas, ropa, gorras y pistas que dan las medallas |
 | `js/nube.js`, `api/perfil.js` | Perfil con código para varios dispositivos |
 | `js/retos.js` | Retos, medallas y contadores del perfil |
-| `js/tele.js` | Repeticiones y planos entre puntos |
+| `js/tele.js` | Presentación de las parejas, repeticiones y planos entre puntos |
+| `js/sonido.js` | Sonidos con posición, ambiente, grada y voces |
 | `js/red.js`, `api/sala.js`, `api/_redis.js` | Conexión entre navegadores, salas y base de datos |
 | `js/main.js` | Pantallas y controles |
 
@@ -92,6 +93,12 @@ Con el perfil con código se guardan en la base de datos las medallas, los conta
 
 **Retos:** 25 retos con medallas de bronce, plata y oro, en «Perfil y retos». El progreso se guarda en el navegador (`localStorage`, clave `porcuatro-retos`) y con un código creado en el perfil se lleva a otros dispositivos. Cada medalla da un premio para el vestuario.
 
-**Lecciones:** derecha, revés, bola tras el cristal, globo, volea y remate, de 12 bolas cada una, con nota de 0 a 100 (clave `porcuatro-lecciones`).
+**Nivel:** Tranquilo, Club, Torneo o «Se adapta a ti», que sube cuando ganas puntos y baja cuando los pierdes (`fuerza`, en los ajustes guardados). En competición, lecciones y online se usa el nivel fijo más parecido.
+
+**Compañero de la máquina:** sube y baja contigo, se cierra hacia el centro cuando te sacan a un lado, sin entrar en tu mitad, y avisa de quién es la bola.
+
+**Sonido:** se oye desde la cámara, a un lado u otro y más flojo si está lejos. La grada murmura entre puntos y calla antes de sacar; hay pájaros de día y grillos de noche. Todo se genera en el navegador, sin archivos de audio.
+
+**Lecciones:** saque, derecha, revés, bola tras el cristal, globo, volea, remate, bandeja y víbora, y dejada, de 12 bolas cada una, con nota de 0 a 100 (clave `porcuatro-lecciones`).
 
 **Competición:** eliminatoria de 2, 3 o 4 partidos contra parejas de la máquina, cada una con su forma de jugar. Online, quien crea la partida elige «Competición»: quien esté en su pareja juega a su lado todo el cuadro y una persona de la otra pareja juega el suyo a la vez, hasta la final. Se guarda entre partidos en el navegador (clave `porcuatro-copa`).

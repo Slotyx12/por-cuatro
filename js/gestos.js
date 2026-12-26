@@ -29,7 +29,7 @@ export class Detector {
 /* Del recorrido de la mano sale el golpe: hacia arriba, globo; hacia abajo, picada; de lado, liftada con efecto hacia donde va la mano; intermedio, plana. */
 export function lee({ dx, dy, x0 = 0, sg = 1, fuerza, cuerpo = 0 }) {
   const L = Math.hypot(dx, dy) || 1, h = dx / L, v = dy / L, c = (q, a, b) => Math.max(a, Math.min(b, q)), tipo = v > .62 ? 'globo' : v < -.5 ? 'picada' : Math.abs(v) < .42 ? 'liftada' : 'drive';
-  return { tipo, pot: c(fuerza, 0, 1), efecto: tipo === 'liftada' ? h * (.45 + .55 * c(fuerza, 0, 1)) : 0, reves: Math.abs(h) > .35 ? h * sg > 0 : x0 * sg < .05, aim: c(cuerpo + h * .4, -1, 1) };
+  return { tipo, lat: h, pot: c(fuerza, 0, 1), efecto: tipo === 'liftada' ? h * (.45 + .55 * c(fuerza, 0, 1)) : 0, reves: Math.abs(h) > .35 ? h * sg > 0 : x0 * sg < .05, aim: c(cuerpo + h * .4, -1, 1) };
 }
 let lector = null;
 async function modelo() {

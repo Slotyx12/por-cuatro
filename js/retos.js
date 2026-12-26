@@ -46,12 +46,12 @@ export class Retos {
   /* ---- lo que pasa en la pista ---- */
   empieza() { this.seg = 0; this.debajo = 0; this.vistos = [] }
   golpe(d) { // un golpe tuyo que llega a la bola
-    this.suma('golpes'); const bien = Math.abs(d.err) < .13; this.seg = bien ? this.seg + 1 : 0; this.mejor('atiempo', this.seg); const rev = d.reves && d.tipo !== 'remate'; if (rev) this.suma('reves'); if (d.tipo === 'liftada' || d.tipo === 'picada') this.suma('efecto'); if (d.cristal && !d.entreno) this.suma('cristal'); if (d.volea && !d.entreno) this.suma('volea'); if (bien && d.V) this.mejor('vel', Math.round(Math.hypot(...d.V) * 3.6));
-    for (const v of [d.tipo, rev && 'reves']) if (v && !this.vistos.includes(v)) this.vistos.push(v); if (this.vistos.length > (this.c.repertorio || []).length) this.c.repertorio = this.vistos.slice(); this.mira() }
+    this.suma('golpes'); const bien = Math.abs(d.err) < .13; this.seg = bien ? this.seg + 1 : 0; this.mejor('atiempo', this.seg); const alto = ['remate', 'bandeja', 'vibora'].includes(d.tipo), rev = d.reves && !alto; if (rev) this.suma('reves'); if (['liftada', 'picada', 'vibora', 'dejada'].includes(d.tipo)) this.suma('efecto'); if (d.cristal && !d.entreno) this.suma('cristal'); if (d.volea && !d.entreno) this.suma('volea'); if (bien && d.V) this.mejor('vel', Math.round(Math.hypot(...d.V) * 3.6));
+    for (const v of [alto ? 'remate' : { dejada: 'picada', bajada: 'drive' }[d.tipo] || d.tipo, rev && 'reves']) if (v && !this.vistos.includes(v)) this.vistos.push(v); if (this.vistos.length > (this.c.repertorio || []).length) this.c.repertorio = this.vistos.slice(); this.mira() }
   falla() { this.seg = 0 }
   racha(n) { this.mejor('racha', n); this.mira() }
   punto(d, yo, pel) { // d: aviso de punto del partido
-    if (d.gana === null) return; const e = equipo(yo), t = d.tiro && d.tiro.t; if (d.gana === e) { this.mejor('largo', pel || 0); if (t && t.by === yo && d.por !== 'saque') { if (t.saque) this.suma('directo'); else if (t.tipo === 'remate') { this.suma('ptoRemate'); if (/^por (tres|cuatro)$/.test(d.por)) this.suma('fuera') } else if (t.tipo === 'globo') this.suma('ptoGlobo') } if (d.m.j[e] > d.antes.j[e] && !d.antes.tie && d.antes.p[1 - e] === 0) this.suma('blanco') }
+    if (d.gana === null) return; const e = equipo(yo), t = d.tiro && d.tiro.t; if (d.gana === e) { this.mejor('largo', pel || 0); if (t && t.by === yo && d.por !== 'saque') { if (t.saque) this.suma('directo'); else if (['remate', 'bandeja', 'vibora'].includes(t.tipo)) { this.suma('ptoRemate'); if (/^por (tres|cuatro)$/.test(d.por)) this.suma('fuera') } else if (t.tipo === 'globo') this.suma('ptoGlobo') } if (d.m.j[e] > d.antes.j[e] && !d.antes.tie && d.antes.p[1 - e] === 0) this.suma('blanco') }
     this.debajo = Math.max(this.debajo, d.m.j[1 - e] - d.m.j[e]); this.mira() }
   copa(n) { this.suma('copas'); this.mejor('copaMax', n); this.mira() }
   fin(d) { // d: { gano, contra (juegos del rival), nivel, hora, online }

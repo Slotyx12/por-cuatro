@@ -1,13 +1,54 @@
-// Sonidos sintetizados y voz del juez.
-let ac = null, sal, ruido; export const son = { on: true, voz: true };
-export function abre() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); sal = ac.createDynamicsCompressor(); sal.connect(ac.destination); ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } catch (e) { ac = null } if (ac) ac.resume() }
-function tono(f, f2, dur, v, tipo = 'sine', en = 0) { const t = ac.currentTime + en, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); g.connect(sal); o.start(t); o.stop(t + dur) }
-function golpeRuido(f, q, dur, v, en = 0) { const t = ac.currentTime + en, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(b); b.connect(g); g.connect(sal); s.start(t, Math.random() * .5, dur + .05) }
-export function suena(k, v = 1) { if (!ac || !son.on) return; if (k === 'golpe') { tono(310 + 90 * v, 150, .11, .5 * (.5 + v * .5), 'triangle'); golpeRuido(1500, 1.2, .06, .7 * (.5 + v * .5)) } else if (k === 'suelo') { tono(170, 90, .07, .22 * v); golpeRuido(700, 1, .04, .18 * v) } else if (k === 'cristal') { golpeRuido(2600, 5, .13, .5 * v); tono(520, 420, .12, .12 * v) } else if (k === 'valla') { golpeRuido(3600, 9, .3, .4 * v); golpeRuido(1900, 6, .22, .3 * v); tono(210, 150, .1, .1 * v, 'triangle') } else if (k === 'red') golpeRuido(420, .8, .18, .5); else if (k === 'aire') golpeRuido(900, .7, .16, .28); else if (k === 'bien') { tono(660, 660, .12, .14); tono(990, 990, .2, .14, 'sine', .1) } else if (k === 'mal') tono(240, 150, .3, .16, 'triangle'); else if (k === 'publico') aplauso(v) }
-/* v de 0 a 1 según lo largo que ha sido el punto: más gente, más fuerte, más rato, y en los mejores, gritos y silbidos */
-function aplauso(v) {
-  const n = 24 + 190 * v, dura = 1.2 + 3 * v; for (let i = 0; i < n; i++) golpeRuido(900 + Math.random() * 1700, 1.6, .05, (.2 + .34 * v) * (.6 + Math.random() * .6), .08 + Math.random() ** 1.35 * dura); if (v < .35) return;
-  const t = ac.currentTime, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; s.loop = true; b.type = 'bandpass'; b.frequency.setValueAtTime(520, t); b.frequency.linearRampToValueAtTime(860, t + .5); b.frequency.linearRampToValueAtTime(600, t + dura); b.Q.value = 1.1; g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.55 * v, t + .35); g.gain.exponentialRampToValueAtTime(.001, t + dura); s.connect(b); b.connect(g); g.connect(sal); s.start(t); s.stop(t + dura);
-  if (v > .65) for (let i = 0; i < 3; i++) { const en = .4 + i * .7 + Math.random() * .3; tono(1900, 2700, .16, .05, 'sine', en); tono(2700, 1700, .26, .05, 'sine', en + .16) }
+// Sonidos y voces. Los de la pista suenan desde donde pasan: a un lado u otro y más flojos si están lejos.
+let ac = null, sal, eco, ruido; export const son = { on: true, voz: true }; const az = Math.random;
+export function abre() {
+  if (!ac) try {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); sal = ac.createDynamicsCompressor(); sal.connect(ac.destination); ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = az() * 2 - 1;
+    // eco corto de una pista rodeada de cristal
+    const n = ac.sampleRate * .42 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = b.getChannelData(c); for (let i = 0; i < n; i++) q[i] = (az() * 2 - 1) * (1 - i / n) ** 3.2 * (i < 500 ? 0 : 1) } eco = ac.createConvolver(); eco.buffer = b; const g = ac.createGain(); g.gain.value = .16; eco.connect(g); g.connect(sal)
+  } catch (e) { ac = null } if (ac) ac.resume()
 }
+const pon3 = (o, n, v) => { ['X', 'Y', 'Z'].forEach((k, i) => o[n + k] ? o[n + k].value = v[i] : 0) };
+/* quien escucha es la cámara: p, dónde está; f, hacia dónde mira */
+export function oye(p, f) { if (!ac) return; const l = ac.listener; if (l.positionX) { pon3(l, 'position', p); pon3(l, 'forward', f); pon3(l, 'up', [0, 1, 0]) } else { l.setPosition(...p); l.setOrientation(...f, 0, 1, 0) } }
+/* salida para un sonido en el punto p; sin punto, al centro */
+function desde(p, ref = 8, mojado = true) { if (!p) return sal; const n = ac.createPanner(); n.panningModel = 'equalpower'; n.distanceModel = 'inverse'; n.refDistance = ref; n.rolloffFactor = 1.15; if (n.positionX) pon3(n, 'position', p); else n.setPosition(...p); n.connect(sal); if (mojado) n.connect(eco); return n }
+function tono(f, f2, dur, v, tipo = 'sine', en = 0, d = sal) { const t = ac.currentTime + en, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g); g.connect(d); o.start(t); o.stop(t + dur) }
+function golpeRuido(f, q, dur, v, en = 0, d = sal, sube = 0) { const t = ac.currentTime + en, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; if (sube) { g.gain.setValueAtTime(.0005, t); g.gain.linearRampToValueAtTime(v, t + sube) } else g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.connect(b); b.connect(g); g.connect(d); s.start(t, az() * .5, dur + .05) }
+/* k: qué suena · v: fuerza · p: [x, y, z] en la pista */
+export function suena(k, v = 1, p = null) {
+  if (!ac || !son.on) return; const r = .94 + az() * .12; if (k === 'publico') return aplauso(v); const d = desde(p);
+  if (k === 'golpe') { tono((250 + 70 * v) * r, 140, .1, .55 * (.45 + v * .55), 'triangle', 0, d); tono((880 + 260 * v) * r, 620, .035, .2 * v, 'sine', 0, d); golpeRuido(1700 * r, 1.1, .045, .75 * (.4 + v * .6), 0, d) }
+  else if (k === 'suelo') { tono(165 * r, 85, .07, .26 * v, 'sine', 0, d); golpeRuido(750 * r, .9, .045, .2 * v, 0, d); golpeRuido(4200, .8, .09, .05 * v, .008, d) }
+  else if (k === 'cristal') { tono(118 * r, 92, .2, .34 * v, 'sine', 0, d); tono(410 * r, 372, .15, .13 * v, 'sine', 0, d); golpeRuido(2300 * r, 4, .1, .34 * v, 0, d); golpeRuido(5200, 7, .06, .1 * v, 0, d) }
+  else if (k === 'valla') { golpeRuido(3600 * r, 9, .3, .4 * v, 0, d); golpeRuido(1900 * r, 6, .22, .3 * v, 0, d); for (let i = 1; i < 5; i++) golpeRuido((2600 + az() * 2600), 12, .12, .13 * v, i * .035 + az() * .02, d); tono(210, 150, .1, .1 * v, 'triangle', 0, d) }
+  else if (k === 'red') { golpeRuido(420, .8, .18, .5, 0, d); golpeRuido(1500, .7, .14, .12, .02, d) } else if (k === 'aire') golpeRuido(900, .7, .16, .28, 0, d, .05);
+  else if (k === 'pisa') { golpeRuido((520 + az() * 260), .8, .06, .1 * v, 0, d); golpeRuido(2600 + az() * 1600, .7, .08, .06 * v, .012, d) }
+  else if (k === 'frena') { golpeRuido(1500 * r, .9, .26, .17 * v, 0, d, .03); golpeRuido(3800 * r, .8, .22, .09 * v, .02, d, .04) }
+  else if (k === 'bien') { tono(660, 660, .12, .14); tono(990, 990, .2, .14, 'sine', .1) } else if (k === 'mal') tono(240, 150, .3, .16, 'triangle')
+}
+const GRADAS = [[-9.8, 1.6, -5.7], [-9.8, 1.6, 5.7], [9.8, 1.6, -5.7], [9.8, 1.6, 5.7]];
+/* v de 0 a 1 según lo largo que ha sido el punto: más gente, más fuerte, más rato, y en los mejores, gritos y silbidos. Llega de las cuatro gradas */
+function aplauso(v) {
+  const G = GRADAS.map(p => desde(p, 14, false)), n = 24 + 190 * v, dura = 1.2 + 3 * v; for (let i = 0; i < n; i++) golpeRuido(900 + az() * 1700, 1.6, .05, (.2 + .34 * v) * (.6 + az() * .6), .08 + az() ** 1.35 * dura, G[i & 3]); if (v < .35) return;
+  const t = ac.currentTime; for (const d of G) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; s.loop = true; b.type = 'bandpass'; const k = .85 + az() * .3; b.frequency.setValueAtTime(520 * k, t); b.frequency.linearRampToValueAtTime(860 * k, t + .5); b.frequency.linearRampToValueAtTime(600 * k, t + dura); b.Q.value = 1.1; g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.3 * v, t + .3 + az() * .2); g.gain.exponentialRampToValueAtTime(.001, t + dura); s.connect(b); b.connect(g); g.connect(d); s.start(t, az() * .5); s.stop(t + dura) }
+  if (v > .65) for (let i = 0; i < 3; i++) { const en = .4 + i * .7 + az() * .3, d = G[az() * 4 | 0]; tono(1900, 2700, .16, .06, 'sine', en, d); tono(2700, 1700, .26, .06, 'sine', en + .16, d) }
+}
+/* ---- ambiente: viento, pájaros de día, grillos de noche y el murmullo de la grada, que calla antes de sacar ---- */
+let am = null; const lazo = (s, f) => { const n = ac.sampleRate * s | 0, b = ac.createBuffer(1, n, ac.sampleRate); f(b.getChannelData(0), n, ac.sampleRate); return b };
+function creaAmbiente() {
+  const pista = (buf, filtro, frec, Q, d) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; b.type = filtro; b.frequency.value = frec; b.Q.value = Q; g.gain.value = 0; s.connect(b); b.connect(g); for (const q of d) g.connect(q); s.start(0, az() * buf.duration); return g.gain };
+  // murmullo: voces sueltas hechas de sílabas, sin palabras
+  const habla = lazo(7, (d, n, sr) => { for (let v = 0; v < 9; v++) { let i = az() * n * .1 | 0; const f0 = 95 + az() * 130; while (i < n) { const L = sr * (.09 + az() * .13) | 0, f = f0 * (.85 + az() * .4), a = .05 + az() * .1, h = 2 + az() * 5 | 0; for (let k = 0; k < L && i + k < n; k++) { const w = 6.2832 * f * k / sr, e = Math.sin(Math.PI * k / L); d[i + k] += a * e * (Math.sin(w) * .5 + Math.sin(w * h) * .5 + Math.sin(w * (h + 1)) * .3) } i += L + sr * (az() < .16 ? .3 + az() * .9 : .02) | 0 } } }), grillo = lazo(5, (d, n, sr) => { for (const [f, p, a, q] of [[4350, .62, .5, 0], [4720, .81, .3, .3], [3980, 1.13, .22, .1]]) for (let k = 0; k * p + q < 4.8; k++) for (let j = 0; j < 3; j++) { const i0 = (k * p + q + j * .045) * sr | 0, L = sr * .03 | 0; for (let i = 0; i < L && i0 + i < n; i++) d[i0 + i] += a * Math.sin(Math.PI * i / L) * Math.sin(6.2832 * f * i / sr) } });
+  const izq = desde([-9.8, 1.6, 0], 12, false), der = desde([9.8, 1.6, 0], 12, false); return { h: -1, pio: 1, gente: [pista(habla, 'lowpass', 900, .5, [izq]), pista(habla, 'lowpass', 1050, .5, [der])], viento: pista(ruido, 'lowpass', 260, .3, [sal]), grillos: [pista(grillo, 'bandpass', 4300, 1, [desde([-20, 1, -14], 20, false)]), pista(grillo, 'bandpass', 4500, 1, [desde([19, 1, 16], 20, false)])] };
+}
+/* h: 0 mañana, 1 tarde, 2 noche · gente: de 0 (silencio) a 1 */
+export function ambiente(dt, h, gente) {
+  if (!ac || ac.state !== 'running') return; if (!am) am = creaAmbiente(); const si = son.on && !document.hidden ? 1 : 0, t = ac.currentTime, a = (g, v, s) => g.setTargetAtTime(v * si, t, s);
+  am.reloj = (am.reloj || 0) - dt; if (am.reloj <= 0) { am.reloj = .25; am.gente.forEach((g, i) => a(g, .3 * gente * (i ? .9 : 1), gente < .3 ? .25 : .9)); a(am.viento, .05 + .03 * Math.sin(t * .31), 1.5); am.grillos.forEach((g, i) => a(g, h === 2 ? .07 - i * .02 : 0, 1.2)) }
+  if (!si || h === 2) return; am.pio -= dt; if (am.pio > 0) return; am.pio = h ? 2.5 + az() * 7 : .7 + az() * 3.2; const d = desde([(az() - .5) * 46, 6 + az() * 5, (az() - .5) * 50], 16, false), f = 2300 + az() * 2300, n = 2 + az() * 5 | 0, paso = .09 + az() * .09, sube = az() < .5 ? 1.35 : .72, v = .05 + az() * .05; for (let i = 0; i < n; i++) tono(f * (1 + (az() - .5) * .12), f * sube, paso * .75, v, 'sine', i * paso, d)
+}
+/* ---- voces ---- */
+const voces = () => speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'));
 export function dice(t) { if (!son.on || !son.voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.05; const v = speechSynthesis.getVoices().find(v => v.lang === 'es-ES'); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u) }
+/* lo que te grita tu pareja: corto, rápido y sin pisar al juez */
+export function grita(t, mujer) { if (!son.on || !son.voz || !window.speechSynthesis || speechSynthesis.speaking) return false; const u = new SpeechSynthesisUtterance(t), V = voces(), v = V.find(q => (mujer ? /elena|laura|helena|elvira|m[oó]nica|paulina|female|mujer/i : /pablo|jorge|[aá]lvaro|diego|juan|\bmale|hombre/i).test(q.name)) || V[0]; u.lang = 'es-ES'; if (v) u.voice = v; u.rate = 1.35; u.pitch = mujer ? 1.25 : .9; speechSynthesis.speak(u); return true }

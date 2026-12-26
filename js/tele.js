@@ -5,9 +5,9 @@ export class Tele {
   constructor(az = Math.random) { this.az = az; this.limpia() }
   limpia() { this.f = []; this.r = null; this.p = null; this.ult = -99; this.golpe = null }
   graba(T, jug, bola) { const f = this.f; if (f.length && T < f[f.length - 1].T) f.length = 0; if (f.length && T - f[f.length - 1].T < .012) return; f.push({ T, jug, bola }); while (f.length && T - f[0].T > 7) f.shift() }
-  punto(d, T, si) { // d: aviso de punto; si: quiere ver repeticiones
+  punto(d, T, si, pel = 0) { // d: aviso de punto; si: quiere ver repeticiones
     this.r = this.p = null; if (d.gana === null) return; const t = d.tiro && d.tiro.t, ini = Math.max(T - 3.4, Math.min(T - 2.2, (t ? t.t0 : T) - 1.15)); if (d.rep && si) this.r = { T, ini, fin: T + .3, lado: this.az() < .5 ? -1 : 1, tipo: this.az() * 3 | 0, e: t ? t.by < 2 ? -1 : 1 : 1, quien: t ? t.by : 0, m: null };
-    if (d.rep || T - this.ult > 11) { this.ult = T; this.p = { T, gana: d.gana, tipo: this.az() < .72 ? 0 : 1, hasta: d.rep ? si ? 0 : 6.5 : 2.35, a: this.az() * 2 - 1, i: this.az() < .5 ? 0 : 1 } }
+    if (d.rep || T - this.ult > 11) { this.ult = T; this.p = { T, gana: d.gana, tipo: pel >= 10 ? 1 : (q => q < .55 ? 0 : q < .78 ? 1 : 2)(this.az()), hasta: d.rep ? si ? 0 : 6.5 : 2.35, a: this.az() * 2 - 1, i: this.az() < .5 ? 0 : 1 } }
   }
   corta() { this.r = this.p = null }
   /* qué enseñar en el instante T: null es el juego normal */
@@ -28,5 +28,11 @@ export class Tele {
 /* planos entre puntos: la pareja que celebra o la grada */
 export function celebra(p, t, jug) {
   if (p.tipo === 1) { const s = p.a < 0 ? -1 : 1, z = (p.i ? 1 : -1) * 5.7; return { p: [s * 4.4, 1.9, z - 2.6 + t * .35], l: [s * 9.6, 1.35, z + t * .12], f: 40 } }
+  if (p.tipo === 2) { const k = S(Math.min(1, t / 2.4)), s = p.a < 0 ? -1 : 1; return { p: [s * mez(5.5, 7.6, k), mez(5, 7.4, k), (p.i ? 1 : -1) * mez(9, 12, k)], l: [0, .4, 0], f: 46 } } // grúa: la pista entera, subiendo
   const i = p.gana * 2 + p.i, q = jug[i] || jug[p.gana * 2], s = p.gana ? 1 : -1; if (!q) return null; const a = p.a * .7 + t * .12, R = 2.9, x = q.x + Math.sin(a) * R, z = q.z - s * Math.cos(a) * R; return { p: [lim(x, -4.7, 4.7), 1.45, z], l: [q.x, 1.25, q.z], f: 42 };
+}
+/* presentación de un partido (6 s): vuelo sobre el club, los rivales y tu pareja. e: tu pareja, 0 o 1. Al final, null: entra la cámara de juego */
+export function entrada(t, jug, e = 0, alta = false) {
+  if (t < 0 || t > 5.8) return null; const s = e ? 1 : -1; if (t < 2.4) { const k = S(t / 2.4), a = mez(.95, .4, k); return { p: [Math.sin(a) * mez(17, 11, k), mez(10.5, 6.2, k), s * Math.cos(a) * mez(21, 15, k)], l: [0, mez(1.5, .6, k), -s * mez(0, 2, k)], f: mez(54, 46, k), quien: null } }
+  const mia = t >= 4.1, g = mia ? e : 1 - e, u = t - (mia ? 4.1 : 2.4), w = g ? 1 : -1, a = jug[g * 2], b = jug[g * 2 + 1]; if (!a || !b) return null; const x = lim((a.x + b.x) / 2, -1.4, 1.4), z = (a.z + b.z) / 2, d = Math.max(3.4, Math.abs(a.x - b.x) * .62 + 1.9) + (alta ? 1.5 : 0); return { p: [lim(x + mez(-.9, .9, u / 1.7), -4.4, 4.4), 1.35, z - w * d], l: [x, 1.15, z], f: 50, quien: g };
 }
