@@ -1,0 +1,67 @@
+// Ropa que se combina: la parte de arriba de un cuerpo con la de abajo de otro, mangas y pantalones largos para todos y una falda de tablas.
+// Los dos cuerpos de cada sexo comparten esqueleto, así que sus prendas encajan sin tocar nada; de un sexo a otro se llevan hueso a hueso.
+import { sonda } from './adornos.js'; import { LLEVA } from './aspecto.js';
+const T = window.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), S = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v) }, PI = Math.PI;
+/* de qué cuerpos salen las prendas de un conjunto */
+export function fuentes(k, torso, pierna) {
+  const [t0, p0] = LLEVA[k], t = torso || t0, p = pierna || p0; if (t === t0 && p === p0) return null;
+  if (k[0] === 'f') return { arriba: t === 'larga' ? 'f012' : 'f013', abajo: p === 'largo' ? 'f013' : 'f012', falda: p === 'falda', piernas: p === 'falda' ? 'm026' : null };
+  return { arriba: t === t0 ? k : t === 'tirantes' ? 'm026' : 'm300', mangas: t === 'larga' ? 'f012' : null, abajo: k, pantalon: p === 'largo' ? 'f013' : null };
+}
+export const cuerposDe = (k, torso, pierna) => { const f = fuentes(k, torso, pierna); return f ? [...new Set([k, f.arriba, f.mangas, f.abajo, f.pantalon].filter(Boolean))] : [k] };
+/* de qué es cada triángulo del cuerpo: 0 piel o zapatilla, 1 camiseta, 2 pantalón, 3 ribete */
+function zonas(P) {
+  if (P.zo) return P.zo; const im = P.tx.ropa.image, c = document.createElement('canvas'), n = c.width = c.height = 512, x = c.getContext('2d'); x.drawImage(im, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data, ix = P.g.index.array, u = P.g.attributes.uv.array, R = P.g.groups[0], z = new Uint8Array(R.count / 3);
+  for (let t = 0; t < z.length; t++) { let a = 0, b = 0; for (let k = 0; k < 3; k++) { const v = ix[R.start + t * 3 + k]; a += u[v * 2]; b += u[v * 2 + 1] } const i = ((1 - b / 196605) * (n - 1) | 0) * n + (a / 196605 * (n - 1) | 0), q = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], m = Math.max(...q); z[t] = m < 90 ? 0 : q.indexOf(m) + 1 } return P.zo = z;
+}
+/* lleva las prendas de un esqueleto a otro: cada vértice sigue a sus huesos, con el largo del hueso nuevo y algo más de anchura */
+const FIN = { UpperArm: 'Forearm', Forearm: 'Hand', Thigh: 'Calf', Calf: 'Foot' };
+function traslada(A, B, ancho) {
+  const H = A.huesos.map((n, i) => { const c = n.replace(/^[LR] /, ''), q = B.b[i].clone().multiply(A.bi[i]), f = FIN[c], o = { a: A.p[i], b: B.p[i], q, w: ancho[c] || 1 }; if (f) { const j = A.id(n.replace(c, '') + f); o.e = V().subVectors(A.p[j], A.p[i]); o.l = V().subVectors(B.p[j], B.p[i]).length() / o.e.length(); o.e.normalize(); o.q = new T.Quaternion().setFromUnitVectors(o.e, V().subVectors(B.p[j], B.p[i]).normalize()) } return o }), g = A.g.attributes, n = g.position.count, p = new Float32Array(n * 3), v = V(), d = V(), s = V(); // la dirección del hueso manda
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.position, i); s.set(0, 0, 0); let W = 0; for (let c = 0; c < 4; c++) { const w = g.skinWeight.array[i * 4 + c], h = w && H[g.skinIndex.array[i * 4 + c]]; if (!h) continue; W += w; d.subVectors(v, h.a); if (h.e) { const t = d.dot(h.e); d.addScaledVector(h.e, -t).multiplyScalar(h.w).addScaledVector(h.e, t * h.l).applyQuaternion(h.q) } else if (Array.isArray(h.w)) d.set(d.x * h.w[0], d.y, d.z * h.w[1]); s.addScaledVector(d.add(h.b), w) } p.set([s.x / W, s.y / W, s.z / W], i * 3) } return p;
+}
+const cl = (p, i) => Math.round(p[i * 3] * 4000) + ',' + Math.round(p[i * 3 + 1] * 4000) + ',' + Math.round(p[i * 3 + 2] * 4000);
+/* aristas que solo tienen un triángulo: el borde de una prenda */
+function borde(p, I) { const E = new Map(); for (let t = 0; t < I.length; t += 3) for (const [x, y] of [[0, 1], [1, 2], [2, 0]]) { const a = I[t + x], b = I[t + y], A = cl(p, a), B = cl(p, b), k = A < B ? A + '|' + B : B + '|' + A; E.has(k) ? E.set(k, 0) : E.set(k, [a, b]) } return [...E.values()].filter(Boolean) }
+/* un cuerpo vestido con otra ropa. Se guarda: la segunda vez sale al momento */
+export function viste(D, P0, k, torso, pierna, persona) {
+  const F = fuentes(k, torso, pierna); if (!F) return P0; const clave = `${torso}|${pierna}`; P0.vestidos = P0.vestidos || {}; if (P0.vestidos[clave]) return P0.vestidos[clave];
+  const capas = [], mete = (n, vale, p, cintura) => { const P = persona(D, n), z = zonas(P), R = P.g.groups[0], ix = P.g.index.array, q = (p || P.g.attributes.position.array).slice(), I = []; for (let t = 0; t < z.length; t++) { const a = ix[R.start + t * 3], b = ix[R.start + t * 3 + 1], c = ix[R.start + t * 3 + 2]; if (vale({ z: z[t], x: (q[a * 3] + q[b * 3] + q[c * 3]) / 3, y: (q[a * 3 + 1] + q[b * 3 + 1] + q[c * 3 + 1]) / 3, v: V((q[a * 3] + q[b * 3] + q[c * 3]) / 3, (q[a * 3 + 1] + q[b * 3 + 1] + q[c * 3 + 1]) / 3, (q[a * 3 + 2] + q[b * 3 + 2] + q[c * 3 + 2]) / 3) })) I.push(a, b, c) } const o = { n, P, p: q, no: Float32Array.from(P.g.attributes.normal.array, v => v / 127), I, sube: cintura ? borde(q, I).filter(e => q[e[0] * 3 + 1] > .78 && q[e[1] * 3 + 1] > .78) : [] }; capas.push(o); return o };
+  const abajo = t => t.y < .75 || t.z === 2, h = P0.p[P0.id('L UpperArm')], m = P0.p[P0.id('L Hand')], ej = V().subVectors(m, h), L2 = ej.lengthSq(), brazo = v => { const a = V(Math.abs(v.x), v.y, v.z).sub(h).dot(ej) / L2; return Math.abs(v.x) > h.x - .01 ? a : -1 };
+  // arriba
+  const cin = P0.p[0].y + .045, top = mete(F.arriba, F.falda ? t => !abajo(t) && (t.y > cin || Math.abs(t.x) > .24) : F.mangas ? t => !abajo(t) && !(t.z === 0 && brazo(t.v) > .12 && brazo(t.v) < .955) : t => !abajo(t));
+  if (F.arriba !== k) cose(P0, top);
+  if (F.mangas) { const A = persona(D, F.mangas), p = traslada(A, P0, { UpperArm: .98, Forearm: 1.12, Hand: 1 }); mete(F.mangas, t => (t.z === 1 || t.z === 3) && brazo(t.v) > .2 && brazo(t.v) < 1.05, p) }
+  // abajo
+  if (F.pantalon) { const A = persona(D, F.pantalon), p = traslada(A, P0, { Pelvis: [1.02, 1.04], Thigh: 1.1, Calf: 1.06 }); mete(F.pantalon, t => t.z === 2, p, true); mete(F.abajo, t => t.y < .17) }
+  else if (F.falda) { const A = persona(D, F.piernas), p = traslada(A, P0, { Pelvis: [.96, .98], Thigh: .86, Calf: .8, Foot: .8 }); mete(F.piernas, t => t.y > .13 && (t.y < .75 || t.z === 2 && t.y < P0.p[0].y - .05), p); mete(F.abajo, t => t.y < .17) } // debajo, malla corta
+  else mete(F.abajo, abajo, null, F.abajo !== F.arriba);
+  if (F.falda) { const p = top.p, zc = P0.p[0].z; for (let i = 0; i < p.length; i += 3) if (p[i + 1] < cin + .022 && Math.abs(p[i]) < .24) { const r = Math.hypot(p[i], p[i + 2] - zc) || 1, k = 1 - .018 / r; p[i] *= k; p[i + 2] = (p[i + 2] - zc) * k + zc } } // remetida en la falda
+  if (!F.falda) for (const o of capas) if (o.sube.length) debajo(o, top, P0.p[0].z);
+  // todo en una malla: un grupo por prenda, luego la cara, el pelo y la falda
+  const pos = [], nor = [], uv = [], si = [], sw = [], idx = [], gr = [], q0 = P0.g.attributes; let n = 0;
+  const copia = (A, p, no, i, d = null) => { pos.push(p[i * 3] + (d ? d[0] : 0), p[i * 3 + 1] + (d ? d[1] : 0), p[i * 3 + 2] + (d ? d[2] : 0)); nor.push(no[i * 3], no[i * 3 + 1], no[i * 3 + 2]); uv.push(A.uv.array[i * 2] / 65535, A.uv.array[i * 2 + 1] / 65535); for (let c = 0; c < 4; c++) { si.push(A.skinIndex.array[i * 4 + c]); sw.push(A.skinWeight.array[i * 4 + c]) } return n++ };
+  for (const o of capas) { const A = o.P.g.attributes, de = new Map(), ini = idx.length, u = i => { if (!de.has(i)) de.set(i, copia(A, o.p, o.no, i)); return de.get(i) }, alza = new Map(), w = i => { if (!alza.has(i)) { const x = o.p[i * 3], z = o.p[i * 3 + 2], r = Math.hypot(x, z) || 1; alza.set(i, copia(A, o.p, o.no, i, [-x / r * .012, .07, -z / r * .012])) } return alza.get(i) }; for (const i of o.I) idx.push(u(i)); for (const [a, b] of o.sube) idx.push(u(b), u(a), w(a), u(b), w(a), w(b)); gr.push([ini, idx.length - ini]) }
+  const no0 = Float32Array.from(q0.normal.array, v => v / 127); for (const R of P0.g.groups.slice(1)) { const de = new Map(), ini = idx.length; for (let i = R.start; i < R.start + R.count; i++) { const v = P0.g.index.array[i]; if (!de.has(v)) de.set(v, copia(q0, q0.position.array, no0, v)); idx.push(de.get(v)) } gr.push([ini, idx.length - ini]) }
+  const g = new T.BufferGeometry(), cab = capas.length, P = { ...P0, g, capas: capas.map(o => ({ n: o.n, P: o.P })), cab, cuello: F.arriba, falda: !!F.falda, tallas: null, caidas: null, vestidos: null }, cierra = () => { g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(si), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(sw), 4, true)); g.setIndex(idx.slice()); g.clearGroups(); gr.forEach((r, i) => g.addGroup(r[0], r[1], i)) }; cierra();
+  if (F.falda) { const ini = idx.length; tablas(P, (p, no, t, s, w) => { pos.push(...p); nor.push(...no); uv.push(...t); si.push(...s); sw.push(...w); return n++ }, idx); gr.push([ini, idx.length - ini]); cierra() }
+  return P0.vestidos[clave] = P;
+}
+/* el borde del cuello de otro cuerpo se lleva al de esta cabeza, para que no quede rendija */
+function cose(P0, o) {
+  const R = P0.g.groups[1], q = P0.g.attributes.position.array, no = P0.g.attributes.normal.array, B = borde(q, P0.g.index.array.slice(R.start, R.start + R.count)).filter(e => q[e[0] * 3 + 1] < P0.p[P0.id('Head')].y + .02), a = V(), b = V(), v = V(), c = V(), l = new T.Line3(), hecho = new Map(); for (const i of borde(o.p, o.I).flat()) { if (hecho.has(i) || o.p[i * 3 + 1] < 1.3) continue; v.fromArray(o.p, i * 3); let m = 9, M = null; for (const e of B) { l.set(a.fromArray(q, e[0] * 3), b.fromArray(q, e[1] * 3)); l.closestPointToPoint(v, true, c); const d = c.distanceTo(v); if (d < m) { m = d; M = { p: c.toArray(), n: [0, 1, 2].map(j => no[e[0] * 3 + j] / 127), d } } } hecho.set(i, M) } const cla = new Map([...hecho].map(([i, M]) => [cl(o.p, i), M]));
+  for (let i = 0; i < o.p.length / 3; i++) { if (o.p[i * 3 + 1] < 1.3) continue; const M = cla.get(cl(o.p, i)); if (M && M.d < .06) { o.p.set(M.p, i * 3); o.no.set(M.n, i * 3) } }
+}
+/* lo que queda tapado por la camiseta se mete por dentro, para que no la atraviese */
+function debajo(o, top, zc) {
+  const g = new T.BufferGeometry(), A = top.P.g.attributes; g.setAttribute('position', new T.BufferAttribute(top.p, 3)); for (const k of ['skinIndex', 'skinWeight', 'uv']) g.setAttribute(k, A[k]); g.setIndex(top.I); g.addGroup(0, top.I.length, 0); const so = sonda({ g, cab: 0 }, g), ce = so.cerca(V(0, .9, zc), .3), d = V(), c = V(), ve = new Map(); for (const i of new Set(o.I)) { const y = o.p[i * 3 + 1]; if (y < .74) continue; const k = cl(o.p, i); if (!ve.has(k)) { d.set(o.p[i * 3], 0, o.p[i * 3 + 2] - zc); const r = d.length(); d.divideScalar(r || 1); const h = so.toca(c.set(0, y, zc), d, .3, so.corta(ce, y)); ve.set(k, h && h.t < r + .009 ? [d.x * (h.t - .009), d.z * (h.t - .009) + zc] : null) } }
+  const nue = new Map(); for (const i of new Set(o.I)) { const q = ve.get(cl(o.p, i)); if (q) nue.set(i, q) } for (const [i, q] of nue) { o.p[i * 3] = q[0]; o.p[i * 3 + 2] = q[1] }
+}
+/* falda de tablas: se mide sobre la cadera y cae abriéndose; sigue a los muslos al correr */
+function tablas(P, vert, idx) {
+  const so = sonda(P, P.g), c = P.p[P.id('Pelvis')], NA = 96, NF = 11, y0 = c.y + .088, y1 = c.y - .25, ce = so.cerca(V(0, c.y - .08, c.z), .34), R = [], PI_ = [], d = V(), o = V(); let ant = null;
+  for (let f = 0; f <= NF; f++) { const y = y0 + (y1 - y0) * f / NF, cf = so.corta(ce, y), r = [], pi = []; for (let a = 0; a < NA; a++) { const an = a / NA * 2 * PI; d.set(Math.sin(an), 0, Math.cos(an)); const h = so.toca(o.set(0, y, c.z), d, .28, cf); r.push(h ? h.t : 0); pi.push(h && h.piel) } PI_.push(pi); const m = r.map((_, a) => Math.max(...[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(k => r[(a + k + NA) % NA] * (1 - Math.abs(k) * .006)))), s = m.map((_, a) => { let t = 0; for (let k = -5; k <= 5; k++) t += m[(a + k + NA) % NA]; return t / 11 }); ant = s.map((v, a) => Math.max(v, r[a])).map((v, a) => ant ? Math.max(v + .008, ant[a] + .0065) : v + .011); R.push(ant) }
+  const I = n => P.id(n), pl = (f, a) => { const an = a / NA * 2 * PI, t = f / NF, r = R[f][a % NA] + S(t * 1.6) * .0075 * Math.abs(Math.sin(an * 14)) * 1.6; return V(Math.sin(an) * r, y0 + (y1 - y0) * t, c.z + Math.cos(an) * r) }, G = []; for (let f = 0; f <= NF; f++) for (let a = 0; a <= NA; a++) { const p = pl(f, a % NA), u = V().subVectors(pl(Math.min(NF, f + 1), a % NA), pl(Math.max(0, f - 1), a % NA)), v = V().subVectors(pl(f, (a + 1) % NA), pl(f, (a + NA - 1) % NA)), nn = u.cross(v).normalize(); const mu = S((c.y + .01 - p.y) / .2) * .84, iz = .5 + .5 * clamp(p.x / .075, -1, 1), W = [1 - mu, mu * iz, mu * (1 - iz), 0].map(w => Math.round(w * 255)); W[0] += 255 - W[0] - W[1] - W[2]; if (nn.x * p.x + nn.z * (p.z - c.z) < 0) nn.negate(); const pe = f < 3 && PI_[f][a % NA], w8 = pe && pe.sw.map(w => Math.round(w * 255)); if (pe) w8[0] += 255 - w8.reduce((x, y) => x + y, 0); // la cintura va pegada a la camiseta
+    G.push(vert(p.toArray(), nn.toArray(), [a / NA, f / NF], pe ? pe.si : [I('Pelvis'), I('L Thigh'), I('R Thigh'), 0], pe ? w8 : W)) }
+  for (let f = 0; f < NF; f++) for (let a = 0; a < NA; a++) { const i = f * (NA + 1) + a; idx.push(G[i], G[i + NA + 1], G[i + 1], G[i + 1], G[i + NA + 1], G[i + NA + 2]) }
+}

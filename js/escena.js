@@ -121,7 +121,7 @@ export function escena(lienzo, inicio = 0, pista = 0, alta = false, alSonar = ()
   /* ---- jugadores: el esqueleto se coloca en cada fotograma y la malla (js/atleta.js) lo sigue ---- */
   let cuerpos = null; const ponCuerpo = (j, i) => {
     if (!cuerpos) return; const L = j.quiere || {}, r = busca('ropa', L.ropa), g = busca('gorra', L.gorra), v = {}; if (r) Object.assign(v, { cami: r.cami, rib: r.rib, pan: r.pan, num: r.num, tocado: r.rib }); if (g) { v.q = g.q; v.tocado = g.c } else if (L.gorra === 'nada') v.q = 'nada'; v.asp = datos(L); if (v.asp.cara) { v.k = v.asp.cara.id; v.s = v.asp.cara.s } v.zurdo = !!j.zu;
-    const es = pide(cuerpos, i, v.k); if (es) { const n = j.turno = (j.turno || 0) + 1; es.then(() => { if (n === j.turno) { ponCuerpo(j, i); ren.shadowMap.needsUpdate = true } }); return } j.turno = (j.turno || 0) + 1; // mientras bajan los dibujos se queda el cuerpo anterior
+    const es = pide(cuerpos, i, v); if (es) { const n = j.turno = (j.turno || 0) + 1; es.then(() => { if (n === j.turno) { ponCuerpo(j, i); ren.shadowMap.needsUpdate = true } }); return } j.turno = (j.turno || 0) + 1; // mientras bajan los dibujos se queda el cuerpo anterior
     const a = j.f, f = j.f = atleta(cuerpos, i, v); if (a) { j.g.remove(a.cuerpo, a.tocado); a.suelta() } j.g.add(f.cuerpo, f.tocado) };
   const Y = V(0, 1, 0), carbono = repite(lona(64, 64, x => { for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) { x.fillStyle = (i + k) & 1 ? '#d8d8d8' : '#6a6a6a'; x.fillRect(i * 8, k * 8, 8, 8); x.fillStyle = 'rgba(0,0,0,.25)'; (i + k) & 1 ? x.fillRect(i * 8, k * 8 + 6, 8, 2) : x.fillRect(i * 8 + 6, k * 8, 2, 8) } }), 1, 1); carbono.encoding = T.LinearEncoding; // tejido de carbono
   function jugador(i) {

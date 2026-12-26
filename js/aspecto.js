@@ -2,8 +2,12 @@
 export const DE_SERIE = 'serie';
 /* cuerpos disponibles: el id es el modelo de assets/gente */
 export const CUERPOS = [
-  { id: 'm026', s: 'm', t: 'Pelo corto', d: 'Camiseta sin mangas' }, { id: 'm300', s: 'm', t: 'Rastas', d: 'Camiseta y calcetín alto' },
+  { id: 'm026', s: 'm', t: 'Pelo corto', d: 'Tirantes y pantalón corto' }, { id: 'm300', s: 'm', t: 'Rastas', d: 'Manga corta y calcetín alto' },
   { id: 'f013', s: 'f', t: 'Coleta', d: 'Tirantes y pantalón largo' }, { id: 'f012', s: 'f', t: 'Flequillo', d: 'Sudadera y pantalón corto' }];
+/* lo que lleva de serie cada cuerpo, arriba y abajo */
+export const LLEVA = { m026: ['tirantes', 'corto'], m300: ['corta', 'corto'], f013: ['tirantes', 'largo'], f012: ['larga', 'corto'] };
+export const TORSOS = [{ id: 'tirantes', t: 'De tirantes' }, { id: 'larga', t: 'Manga larga' }], PIERNAS = [{ id: 'corto', t: 'Pantalón corto' }, { id: 'largo', t: 'Pantalón largo' }, { id: 'falda', t: 'Falda', s: 'f' }];
+export const lleva = (id, l) => [0, 1].map(i => { const v = l && l[['torso', 'pierna'][i]]; return v && v !== DE_SERIE ? v : LLEVA[id][i] });
 export const TALLAS = [{ id: 'delgada', t: 'Delgada' }, { id: 'atletica', t: 'Atlética' }, { id: 'fuerte', t: 'Corpulenta' }];
 const c = (id, t, c, x) => ({ id, t, c, ...x });
 /* r: el tono medio con el que se tiñe el dibujo, más apagado que la muestra */
@@ -19,17 +23,17 @@ export const GAFAS = [c('vista', 'De ver', 0x17191c, { l: 0xdfeef2, o: .16 }), c
 export const PENDIENTES = [c('bolaoro', 'Bolita de oro', ORO), c('perla', 'Perla', 0xf6efe4), c('brillante', 'Brillante', 0xeaf6ff), c('aro', 'Aro de oro', ORO), c('aroplata', 'Aro de plata', PLATA), c('largo', 'Largos', ORO)];
 export const COLLARES = [c('oro', 'Cadena de oro', ORO), c('plata', 'Cadena de plata', PLATA), c('perlas', 'Perlas', 0xf6efe4), c('medalla', 'Medalla', ORO), c('cuero', 'Cordón de cuero', 0x3a2415)];
 export const PULSERAS = [c('reloj', 'Reloj deportivo', 0x17191c, { a: 0x3fe0a0 }), c('relojoro', 'Reloj dorado', ORO, { a: 0xf4f4f0 }), c('cuero', 'Pulsera de cuero', 0x5a3216), c('plata', 'Pulsera de plata', PLATA)];
-/* campo, título, cómo se llama no llevar nada y opciones. zona: a qué parte mira la cámara. no: cuerpos en los que no se vería, y por qué */
+/* campo, título, cómo se llama no llevar nada y opciones. zona: a qué parte mira la cámara. no: por qué no se vería con ese cuerpo y esa ropa */
 export const PARTES = [
   ['cuerpo', 'Cuerpo', 'cuerpo', [['talla', 'Complexión', 'Media', TALLAS], ['piel', 'Color de piel', 'La suya', PIELES, { zona: 'cara' }], ['pelo', 'Color de pelo', 'El suyo', PELOS, { zona: 'cara' }], ['ojos', 'Color de ojos', 'Los suyos', OJOS, { zona: 'cara' }]]],
-  ['ropa', 'Ropa', 'cuerpo', [['zapas', 'Zapatillas', 'Las suyas', ZAPAS, { zona: 'pies' }], ['calce', 'Calcetines', 'Los suyos', TELAS, { zona: 'pies', no: { f013: 'Con el pantalón largo no se ven.' } }], ['mune', 'Muñequeras', 'Sin muñequeras', TELAS], ['manga', 'Manguito en el brazo de la pala', 'Sin manguito', TELAS, { no: { f012: 'La sudadera ya lleva manga larga.' } }], ['rodi', 'Rodillera', 'Sin rodillera', TELAS, { zona: 'pies', no: { f013: 'Con el pantalón largo no se ve.' } }]]],
+  ['ropa', 'Ropa', 'cuerpo', [['torso', 'Camiseta', 'La suya', TORSOS], ['pierna', 'Pantalón o falda', 'El suyo', PIERNAS], ['zapas', 'Zapatillas', 'Las suyas', ZAPAS, { zona: 'pies' }], ['calce', 'Calcetines', 'Los suyos', TELAS, { zona: 'pies', no: (id, l) => lleva(id, l)[1] === 'largo' && 'Con el pantalón largo no se ven.' }], ['mune', 'Muñequeras', 'Sin muñequeras', TELAS], ['manga', 'Manguito en el brazo de la pala', 'Sin manguito', TELAS, { no: (id, l) => lleva(id, l)[0] === 'larga' && 'Con la manga larga no se ve.' }], ['rodi', 'Rodillera', 'Sin rodillera', TELAS, { zona: 'pies', no: (id, l) => lleva(id, l)[1] === 'largo' && 'Con el pantalón largo no se ve.' }]]],
   ['adornos', 'Adornos', 'cara', [['gafas', 'Gafas', 'Sin gafas', GAFAS], ['pend', 'Pendientes', 'Sin pendientes', PENDIENTES], ['collar', 'Collar', 'Sin collar', COLLARES], ['pulsera', 'Reloj o pulsera', 'Nada', PULSERAS, { zona: 'cuerpo' }]]]];
 const CAMPOS = { cara: CUERPOS, ...Object.fromEntries(PARTES.flatMap(p => p[3].map(f => [f[0], f[3]]))) };
 export const CLAVES = Object.keys(CAMPOS), opcion = (k, id) => (CAMPOS[k] || []).find(o => o.id === id) || null;
 /* deja solo lo que existe */
-export const limpiaAspecto = l => Object.fromEntries(CLAVES.map(k => [k, l && typeof l === 'object' && opcion(k, l[k]) ? l[k] : DE_SERIE]));
+export const limpiaAspecto = l => { const s = Object.fromEntries(CLAVES.map(k => [k, l && typeof l === 'object' && opcion(k, l[k]) ? l[k] : DE_SERIE])), c = opcion('cara', s.cara); if (s.pierna === 'falda' && !(c && c.s === 'f')) s.pierna = DE_SERIE; return s }; // la falda es solo para los cuerpos de mujer
 /* un jugador cualquiera, con más de la mitad de los adornos sin poner */
-export const alAzar = (az = Math.random) => { const de = L => L[Math.min(L.length - 1, az() * L.length | 0)].id, s = { cara: de(CUERPOS) }; for (const k of CLAVES) if (k !== 'cara') s[k] = az() < ({ piel: .9, pelo: .85, ojos: .8, zapas: .85, talla: .7 }[k] || .4) ? de(k === 'pelo' && az() < .75 ? PELOS.slice(0, 6) : CAMPOS[k]) : DE_SERIE; return s };
+export const alAzar = (az = Math.random) => { const de = L => L[Math.min(L.length - 1, az() * L.length | 0)].id, s = { cara: de(CUERPOS) }; for (const k of CLAVES) if (k !== 'cara') s[k] = az() < ({ piel: .9, pelo: .85, ojos: .8, zapas: .85, talla: .7, torso: .5, pierna: .6 }[k] || .4) ? de(k === 'pelo' && az() < .75 ? PELOS.slice(0, 6) : CAMPOS[k]) : DE_SERIE; return limpiaAspecto(s) };
 /* lo que necesita atleta.js: los datos de cada opción, o nada si va de serie */
 export const datos = l => { const s = {}; for (const k of CLAVES) { const o = l && opcion(k, l[k]); if (o) s[k] = o } return s };
 /* si un jugador de la máquina tiene tu mismo cuerpo, cambia de piel y de pelo para que no parezca tu gemelo */
