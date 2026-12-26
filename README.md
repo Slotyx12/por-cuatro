@@ -62,7 +62,10 @@ Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en lo
 | `js/publico.js`, `tools/publico.mjs` | Espectadores. La herramienta genera `assets/publico.bin` con fórmulas: `node tools/publico.mjs` |
 | `js/fuego.js` | Pala en llamas: cuándo se calienta, se enciende y se apaga |
 | `js/estadio.js` | Marcador gigante, confeti y focos de la final, hojas al viento y pista mojada |
-| `js/efectos.js` | Brillo, reflejos, arena, huellas, fuego y follaje |
+| `js/efectos.js` | Reflejo en el cristal, arena, huellas, fuego y follaje |
+| `js/luz.js` | Ruido, desgaste de los materiales, sombras de rincón, luz rebotada y sombras suaves |
+| `js/imagen.js` | Pasada final de la calidad Alta: niebla con haces, enfoque, movimiento, brillo y ACES |
+| `js/golpes.js` | Destello, estela, bola estirada y objetos del club que se rompen |
 | `js/torneo.js` | Competición eliminatoria: cuadro, rondas y resultados |
 | `js/rivales.js` | Estilos de juego de las parejas de la competición |
 | `js/lecciones.js` | Lecciones del entrenamiento y su nota |
@@ -101,7 +104,7 @@ Con el perfil con código se guardan en la base de datos las medallas, los conta
 
 **Hora del día:** cada partido empieza de mañana, de tarde o de noche con los focos encendidos, y la luz avanza con los juegos. En Ajustes se puede fijar. Online la marca quien crea la partida.
 
-**Gráficos:** en Normal tiene prioridad la rapidez. Alta añade el brillo de los focos y la pista reflejada en el cristal del fondo; si el equipo no puede con ello, el juego vuelve solo a Normal.
+**Gráficos:** en Normal tiene prioridad la rapidez. Alta añade sombras suaves, niebla con haces de luz, desenfoque de lo lejano y de movimiento, el brillo de los focos y la pista reflejada en el cristal del fondo; si el equipo no puede con ello, el juego vuelve solo a Normal.
 
 **Repeticiones:** los mejores puntos se repiten a cámara lenta. Se saltan tocando la pantalla y se quitan en Ajustes.
 

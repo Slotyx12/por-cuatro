@@ -48,6 +48,8 @@ export function suena(k, v = 1, p = null, mujer = false) {
   else if (k === 'red') { golpeRuido(420, .8, .18, .5, 0, d); golpeRuido(1500, .7, .14, .12, .02, d) } else if (k === 'aire') golpeRuido(900, .7, .16, .28, 0, d, .05);
   else if (k === 'pisa') { golpeRuido((520 + az() * 260), .8, .06, .1 * v, 0, d); golpeRuido(2600 + az() * 1600, .7, .08, .06 * v, .012, d) }
   else if (k === 'frena') { golpeRuido(1500 * r, .9, .26, .17 * v, 0, d, .03); golpeRuido(3800 * r, .8, .22, .09 * v, .02, d, .04) }
+  else if (k === 'rompe') { tono(150 * r, 70, .12, .3 * v, 'triangle', 0, d); golpeRuido(1300 * r, .8, .12, .5 * v, 0, d); for (let i = 0; i < 9; i++) { const e = .02 + az() * .42; golpeRuido(1500 + az() * 2600, 9, .05, .2 * v, e, d); tono(900 + az() * 1300, 700, .05, .05 * v, 'triangle', e, d) } }
+  else if (k === 'quiebra') { golpeRuido(5200, 2, .06, .35 * v, 0, d); for (let i = 0; i < 12; i++) { const f = 2600 + az() * 4200; tono(f, f * .97, .09, .05 * v, 'sine', .01 + az() * .35, d) } }
   else if (k === 'bien') { tono(660, 660, .12, .14); tono(990, 990, .2, .14, 'sine', .1) } else if (k === 'mal') tono(240, 150, .3, .16, 'triangle')
 }
 /* las cuatro gradas */
