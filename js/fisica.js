@@ -15,11 +15,12 @@ const SUELO = { liftada: [.84, .4, .24], picada: [.62, .5, .3], bandeja: [.62, .
 
 /* trayectoria completa de un golpe {by, t0, P, V, saque} hasta que muere el punto. mo: pista mojada, la bola bota menos y resbala */
 export function trayecto(t) {
-  const e = equipo(t.by), mio = lado(e), [px, py, pz] = t.P, pos = [px, py, pz], ev = []; let [ax, gx] = t.E || [0, 0], x = px, y = py, z = pz, [vx, vy, vz] = t.V, n = 0, bote1 = null, fin = null, tocoRed = false, cola = 1e9;
+  const e = equipo(t.by), mio = lado(e), [px, py, pz] = t.P, pos = [px, py, pz], ev = []; let [ax, gx] = t.E || [0, 0], x = px, y = py, z = pz, [vx, vy, vz] = t.V, n = 0, bote1 = null, fin = null, tocoRed = false, cinta = null, cola = 1e9;
   const acaba = (i, gana, por) => { if (!fin) { fin = { t: t.t0 + i * DT, gana, por }; cola = i + 110 } };
   for (let i = 1; i < 1100 && i < cola; i++) {
     const x0 = x, z0 = z, g = G + gx, k = 1 - AIRE * Math.sqrt(vx * vx + vy * vy + vz * vz) * DT; vx = vx * k + ax * DT; vy = vy * k - g * DT; vz *= k; x += vx * DT; y += vy * DT; z += vz * DT; const T = t.t0 + i * DT;
-    if (z0 * z < 0 && abs(x) < ANCHO + .1 && y < RED + R) { z = z0 < 0 ? -.04 : .04; vz *= -.06; vx *= .25; vy *= .3; ax = gx = 0; tocoRed = true; ev.push({ k: 'red', t: T, x, y, z }) }
+    if (t.ci && !n && !cinta && z0 * z < 0 && abs(x) < ANCHO && y > RED - .12 && y < RED + .22) { const a = raro(x, vy, 5.17), b = raro(vy, x, 2.71); y = RED + R + .005; cinta = T; vz = (vz > 0 ? 1 : -1) * max(1.7, min(4.2, abs(vz) * (.17 + .11 * a))); vx *= .35; vy = 1.1 + 1.1 * b; ax = gx = 0; ev.push({ k: 'cinta', t: T, x, y, z }) } // roza la cinta: salta y pasa frenada
+    else if (z0 * z < 0 && abs(x) < ANCHO + .1 && y < RED + R) { z = z0 < 0 ? -.04 : .04; vz *= -.06; vx *= .25; vy *= .3; ax = gx = 0; tocoRed = true; ev.push({ k: 'red', t: T, x, y, z }) }
     if (y <= R && vy < 0 && abs(x) < ANCHO && abs(z) < LARGO) {
       y = R; if (t.pc && !n) { vy = 4.4 + 7.4 * t.pc; vz *= .43; vx *= .36 } else { const [e0, mu, tope] = !n && SUELO[t.tipo] || PLANA, e = max(.5, e0 - .013 * -vy) * (t.mo ? t.saque && !n ? .95 : .88 : 1), q = frena((1 + e) * -vy, hyp(vx, vz), t.mo ? mu * .7 : mu, tope); vy *= -e; vx = vx * q + (n ? 0 : ax * .2); vz *= q } ax = gx = 0; n++; ev.push({ k: 'suelo', t: T, x, y, z, n });
       if (n === 1) { bote1 = T; if (z * mio > 0) acaba(i, 1 - e, tocoRed ? 'red' : 'propio'); else if (t.saque && (abs(z) > SAQUE || x * t.saque.sx < 0)) acaba(i, 1 - e, 'saque') } else if (n === 2) acaba(i, e, 'doble');
@@ -30,7 +31,7 @@ export function trayecto(t) {
     pos.push(x, y, z);
   }
   if (!fin) fin = { t: t.t0 + pos.length / 3 * DT, gana: n ? e : 1 - e, por: 'doble' };
-  const N = pos.length / 3; return { t0: t.t0, pos, N, ev, fin, bote1, buena: bote1 !== null && fin.gana === e };
+  const N = pos.length / 3; return { t0: t.t0, pos, N, ev, fin, bote1, cinta, buena: bote1 !== null && fin.gana === e };
 }
 export function enTiempo(c, T) { const f = max(0, min(c.N - 1.001, (T - c.t0) / DT)), i = Math.floor(f), k = f - i, p = c.pos, j = i * 3; return [p[j] + (p[j + 3] - p[j]) * k, p[j + 1] + (p[j + 4] - p[j + 1]) * k, p[j + 2] + (p[j + 5] - p[j + 2]) * k] }
 
@@ -38,11 +39,12 @@ export function enTiempo(c, T) { const f = max(0, min(c.N - 1.001, (T - c.t0) / 
 /* op.solo: bote, cristal o volea, el único momento que vale (lecciones) · op.sitio[q]: 1 juega en la red, −1 en el fondo, 0 según venga */
 /* op.desde: solo a partir de ese momento (segunda oportunidad) · op.alto[q]: prefiere la bola alta · op.vel[q]: 1 fresco, menos cansado */
 export function intercepta(c, t, pos, op = {}) {
-  const e = 1 - equipo(t.by), s = lado(e); if (!c.buena || t.fu) return null; const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => (v.k === 'cristal' || v.k === 'valla') && v.t > (c.bote1 ?? 0)), tc = cris ? cris.t : 1e9; let m = null, propia = null, lan = null;
+  const e = 1 - equipo(t.by), s = lado(e), sale = c.cinta ? c.cinta + .12 : c.t0; if (!c.buena || t.fu) return null; // si toca la cinta, nadie sabe adónde va hasta que la toca
+  const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => (v.k === 'cristal' || v.k === 'valla') && v.t > (c.bote1 ?? 0)), tc = cris ? cris.t : 1e9; let m = null, propia = null, lan = null;
   for (const q of lista) for (let i = op.desde ? Math.max(30, Math.ceil((op.desde + .14 - c.t0) / DT)) : 30; i < c.N; i += 3) {
-    const T = c.t0 + i * DT; if (T > c.fin.t - .06) break; const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2]; if (z * s < .35 || abs(x) > 4.95 || y < (t.mo ? .22 : .3) || y > 2.6) continue; const vol = c.bote1 === null || T < c.bote1; if (vol && t.saque) continue; if (op.solo && (op.solo === 'volea' ? !vol : vol || (op.solo === 'cristal') !== T > tc)) continue; if (t.pc && (vol || (T < tc + .05 && T < c.bote1 + .7))) continue; // un remate a tope solo se alcanza cuando vuelve de la pared
+    const T = c.t0 + i * DT; if (T > c.fin.t - .06) break; if (c.cinta && T < sale + .1) continue; const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2]; if (z * s < .35 || abs(x) > 4.95 || y < (t.mo ? .22 : .3) || y > 2.6) continue; const vol = c.bote1 === null || T < c.bote1; if (vol && t.saque) continue; if (op.solo && (op.solo === 'volea' ? !vol : vol || (op.solo === 'cristal') !== T > tc)) continue; if (t.pc && (vol || (T < tc + .05 && T < c.bote1 + .7))) continue; // un remate a tope solo se alcanza cuando vuelve de la pared
    
-    const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - c.t0 - ({ remate: .4, vibora: .2, bajada: .2 }[t.tipo] || .1)), queda = c.fin.t - T, kv = op.vel ? op.vel[q] : 1, da = op.desde ? T - op.desde : T - c.t0 - .1, llega = dist <= BRAZO + CORRE * kv * da, est = !op.solo && !t.saque && !t.pc && y < 1.7 && !llega ? 1 : 0; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; const si = op.sitio ? op.sitio[q] : 0; if (si) k += vol ? si > 0 ? -.6 : 1.3 : si < 0 && T > tc ? -.6 : 0; if (op.alto && op.alto[q] && y > 1.8 && y < 2.5 && abs(z) < 8.8) k -= vol ? (abs(z) > 6 ? 1.6 : .15) + 2.4 : 1.7; // bola alta: mejor al vuelo, sin esperar al bote
+    const dist = hyp(x - pos[q][0], z - pos[q][1]), falta = max(0, dist - .8) / (VEL * (op.vel ? op.vel[q] : 1)) - (op.desde ? T - op.desde : T - sale - ({ remate: .4, vibora: .2, bajada: .2 }[t.tipo] || .1)), queda = c.fin.t - T, kv = op.vel ? op.vel[q] : 1, da = op.desde ? T - op.desde : T - sale - .1, llega = dist <= BRAZO + CORRE * kv * da, est = !op.solo && !t.saque && !t.pc && y < 1.7 && !llega ? 1 : 0; let k = max(0, falta) * 7 + dist * .22 + abs(y - 1) * .8 + (T - c.t0) * .12 + max(0, .35 - queda) * 4; if (vol) k += abs(z) > 6 ? 1.6 : .15; const si = op.sitio ? op.sitio[q] : 0; if (si) k += vol ? si > 0 ? -.6 : 1.3 : si < 0 && T > tc ? -.6 : 0; if (op.alto && op.alto[q] && y > 1.8 && y < 2.5 && abs(z) < 8.8) k -= vol ? (abs(z) > 6 ? 1.6 : .15) + 2.4 : 1.7; // bola alta: mejor al vuelo, sin esperar al bote
      else if (y > 1.75) k += vol && abs(z) < 6.5 ? -.75 : .5; if (abs(z) > 9.2) k += .5; if (T > tc && !op.desde && !t.pc) k += .55; // primero, antes del cristal; si se escapa, después
     const huye = T < tc && i + 6 < c.N && (c.pos[i * 3 + 8] - z) * s > 0, tras = (z - pos[q][1]) * s, pasada = huye && !vol && tras > .3 && hyp(x - pos[q][0], tras + .35) - .5 > VEL * kv * da, cp = pasada && !op.solo && llega && y < 1.6 && abs(z) > 6.3 && queda > .12 ? 1 : 0; if (op.desde && !cp && (pasada || T < op.desde + .24)) continue; if (cp) k -= op.desde ? 1.1 : .6; // le ha pasado y no le da tiempo a ponerse detrás: la juega contra su cristal
     if (!op.desde && !op.solo && !t.saque && !t.pc && falta >= .35 && falta < ESTIRA && y < 1.7 && queda > .06 && !pasada) { const kl = falta * 4 + abs(y - .8) * .5; if (!lan || kl < lan.k) lan = { k: kl, rec: q, ti: T, ap: .3, x, y, z, vol, ...(llega ? {} : { est: 1 }) } }
@@ -104,6 +106,12 @@ export function contra({ P, by, t0, aim = 0, cal = 1, az = Math.random, mo }) {
   const s = lado(equipo(by)), r = () => az() * 2 - 1, mal = 1 - cal, xt = max(-4.2, min(4.2, s * max(-1, min(1, aim)) * 3.2 + r() * (.4 + mal * 1.8))), zt = s * -(5.6 + r() * (.8 + mal * 3)), pon = V => ({ by, t0, tipo: 'contra', saque: null, pot: .5, cp: 1, ...(mo ? { mo } : {}), P: P.slice(), V }); let mejor = null;
   for (let w = 12; w <= 27; w += 2.5) for (let u = 1.5; u <= 9; u += .75) { let t = pon([0, u, s * w]), c = trayecto(t), b = c.ev[0] && c.ev[0].k === 'cristal' && c.ev.find(e => e.k === 'suelo'); if (!b || !c.buena) continue; const q = abs(b.z - zt) + max(0, b.t - t0 - 2.1) * 3; if (!mejor || q < mejor.q) mejor = { q, w, u, T: b.t - t0 } }
   if (!mejor) return golpe({ P, by, t0, tipo: 'globo', aim, pot: .2, cal: cal * .6, az }); const f = az() < .06 + mal * .4 ? .74 : 1, V = [(xt - P[0]) / mejor.T * 1.25, mejor.u, s * mejor.w * f]; return pon(V);
+}
+/* el mismo golpe, pero justo a la altura de la cinta: la toca, salta y cae frenada al otro lado. Nada si ese golpe no puede (saques, globos, remates a tope) o si no iba a entrar */
+export const CINTA = .07, PUEDEN = .71; // parte de los golpes que la tocan, y parte de los golpes que pueden tocarla
+export function cinta(t) {
+  if (t.saque || t.fu || t.pc || t.cp || t.tipo === 'globo' || abs(t.P[2]) < 1.2) return null; const c = trayecto(t); if (!c.buena) return null; let i = 1; while (i < c.N && c.pos[i * 3 + 2] * t.P[2] > 0) i++; if (i >= c.N) return null;
+  const [ax, gx] = t.E || [0, 0], q = { ...t, ci: 1, V: apunta(t.P, [c.pos[i * 3], RED + .05, 0], i * DT, ax, gx).V }, d = trayecto(q); return d.cinta && d.buena ? q : null;
 }
 /* bola de fuego: la que sale de una pala en llamas. Vuela a más de 100 km/h, siempre entra y nadie llega (fu). Para ir tan deprisa y no salirse cae con más peso (E): el justo para salvar la red.
    La trayectoria se comprueba y, si no vale (muy baja y pegada a la red), sale más centrada y con más arco */

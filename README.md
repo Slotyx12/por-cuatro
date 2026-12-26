@@ -21,6 +21,8 @@ El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si
 
 **Contrapared:** si la bola ha pasado al jugador y queda entre él y su cristal, se gira, la golpea contra el cristal y vuelve por encima de la red. También sale si se golpea tarde con la bola ya detrás.
 
+**La cinta:** un 7 % de los golpes toca lo alto de la red, salta y cae frenado en el otro campo. No pasa en los saques ni al entrenar.
+
 **Tiempo:** cada partido puede tener buen tiempo, viento (solo se ve) o la pista mojada, donde la bola bota menos y resbala más. Online lo marca quien crea la partida. Se elige en Ajustes.
 
 **Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede intentar sacar de la pista: brazo arriba para cargar y abajo para rematar, sin esperar al bote. La bola va hacia donde baja la mano; puede salir, rebotar en la valla o el cristal y volver, o fallarse a la red o al fondo. Cerca de la red entra y sale de la pista mucho más que desde el fondo. Con ratón, manteniendo pulsado y soltando. Si baja mucho, el jugador se cansa.
