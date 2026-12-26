@@ -81,6 +81,10 @@ Con el perfil con código se guardan en la base de datos las medallas, los conta
 - [three.js](https://threejs.org) r128. MIT.
 - Cuerpos, texturas y carrera de los jugadores: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox). MIT (`assets/gente/LICENSE-Rocketbox.txt`). Se han quitado los logotipos y la ropa toma el color del equipo.
 - Golpes de derecha, revés y volea: movimientos adaptados a partir de 3DTennisDS. *The used tennis motion capture dataset was obtained from https://tennisdb.cs.pollub.pl at the Lublin University of Technology.* El conjunto no tiene una licencia formal: pide citar su origen. El repositorio no incluye las grabaciones originales, solo los giros ya adaptados. Para un uso comercial, pide antes permiso por escrito a la universidad.
+- Sonidos, recortados y filtrados a partir de grabaciones de [archive.org](https://archive.org):
+  - Valla: [«Wire Fence and a stick»](https://archive.org/details/aporee_39994_45688), de Dan Fox / Sound Intervention, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Modificada.
+  - Pala y cristal: Designer's Choice Collection ([Toys](https://archive.org/details/Designers-Choice-Collection-Toys), [Windows](https://archive.org/details/Designers-Choice-Collection-Windows)), de Nicholas A. Judy. CC0.
+  - Botes, pisadas, derrapes, público, quejidos, pájaros y grillos: USC Cinema / Sunset Editorial Collection ([SSE_Library_SPORTS](https://archive.org/details/SSE_Library_SPORTS), [Red_Library_Footsteps_1](https://archive.org/details/Red_Library_Footsteps_1) y [_3](https://archive.org/details/Red_Library_Footsteps_3), [Crowds_Applause](https://archive.org/details/Red_Library_Crowds_Applause), [Crowds_Indoor_2](https://archive.org/details/Red_Library_Crowds_Indoor_2), [Voices_Men_2](https://archive.org/details/Red_Library_Voices_Men_2), [Animals_Birds](https://archive.org/details/Red_Library_Animals_Birds), [Animals_Misc](https://archive.org/details/Red_Library_Animals_Misc)). CC0.
 - Cielos y texturas de [Poly Haven](https://polyhaven.com). CC0.
 
 **Pista:** verde con arena o azul, a elegir en Ajustes.
@@ -97,7 +101,7 @@ Con el perfil con código se guardan en la base de datos las medallas, los conta
 
 **Compañero de la máquina:** sube y baja contigo, se cierra hacia el centro cuando te sacan a un lado, sin entrar en tu mitad, y avisa de quién es la bola.
 
-**Sonido:** se oye desde la cámara, a un lado u otro y más flojo si está lejos. La grada murmura entre puntos y calla antes de sacar; hay pájaros de día y grillos de noche. Todo se genera en el navegador, sin archivos de audio.
+**Sonido:** se oye desde la cámara, a un lado u otro y más flojo si está lejos. La grada murmura entre puntos y calla antes de sacar; hay pájaros de día y grillos de noche. Son grabaciones recortadas (`assets/sonidos`, unos 560 KB) que se cargan al empezar a jugar; si alguna no llega, el navegador genera un sonido parecido.
 
 **Lecciones:** saque, derecha, revés, bola tras el cristal, globo, volea, remate, bandeja y víbora, y dejada, de 12 bolas cada una, con nota de 0 a 100 (clave `porcuatro-lecciones`).
 
