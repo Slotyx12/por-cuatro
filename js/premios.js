@@ -1,5 +1,6 @@
 // Premios que se desbloquean con cada medalla. Solo datos: escena.js los pinta. reto: medalla que lo da.
-export const SERIE = 'serie';
+import { limpiaAspecto, DE_SERIE } from './aspecto.js';
+export const SERIE = DE_SERIE, NADA = 'nada'; // sin gorra ni cinta: es gratis
 export const PALAS = [
   { id: 'mandarina', t: 'Mandarina', reto: 'calentar', a: '#ff8a2a', b: '#ffd9a0', m: 0x2a1a10 }, { id: 'menta', t: 'Menta', reto: 'reves', a: '#5fd6ae', b: '#f6f1e4', m: 0x14453a }, { id: 'rayo', t: 'Rayo', reto: 'volea', a: '#15191a', b: '#e9f23c', m: 0xe9f23c }, { id: 'hielo', t: 'Hielo', reto: 'cristal', a: '#cfe9f5', b: '#4fc3e8', m: 0x5c7c8c },
   { id: 'volcan', t: 'Volcán', reto: 'canon', a: '#1a0f0d', b: '#ff4a22', m: 0xb52a12 }, { id: 'cobra', t: 'Cobra', reto: 'rematador', a: '#1d5b2c', b: '#c8f04a', m: 0x0c1f10 }, { id: 'ola', t: 'Ola', reto: 'directo', a: '#0f6f86', b: '#7fe3ea', m: 0x0a3440 }, { id: 'oro', t: 'Oro negro', reto: 'maraton', a: '#121212', b: '#f5c93a', m: 0xd9a92a }, { id: 'cometa', t: 'Cometa', reto: 'fuera', a: '#23408f', b: '#f2f5fa', m: 0xe8edf5 }];
@@ -16,4 +17,4 @@ export const premio = reto => TODO.find(p => p.reto === reto) || null;
 export const nombre = p => ({ pala: 'Pala ', ropa: 'Ropa ', gorra: '', pista: 'Pista ' }[p.clase] + p.t).trim();
 export const busca = (k, id) => (GRUPOS.find(g => g[0] === k) || [0, 0, []])[2].find(p => p.id === id) || null;
 /* deja solo lo que existe (y, si se pasa ok, lo que está ganado) */
-export const limpia = (l, ok) => { const s = {}; for (const [k] of GRUPOS) { const p = l && typeof l === 'object' && busca(k, l[k]); s[k] = p && (!ok || ok[p.reto]) ? p.id : SERIE } return s };
+export const limpia = (l, ok) => { const s = {}; for (const [k] of GRUPOS) { const p = l && typeof l === 'object' && busca(k, l[k]); s[k] = p && (!ok || ok[p.reto]) ? p.id : k === 'gorra' && l && l[k] === NADA ? NADA : SERIE } return { ...s, ...limpiaAspecto(l) } };

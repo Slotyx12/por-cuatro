@@ -59,6 +59,7 @@ Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en lo
 | `js/partido.js` | Desarrollo del partido, máquina y mensajes online |
 | `js/gestos.js` | Cámara, MediaPipe y detección de golpes |
 | `js/escena.js` | Pista, club, público, cámara y dibujo en 3D |
+| `js/aspecto.js`, `js/adornos.js` | «Tu jugador»: opciones que se pueden elegir, complexión y adornos |
 | `js/atleta.js`, `tools/atletas/` | Jugadores: cuerpo, ropa, gorra y movimiento (carrera, golpes grabados y ajuste de la mano a la bola). La herramienta genera `assets/atletas.bin` y `assets/gente/` a partir de los originales |
 | `js/publico.js`, `tools/publico.mjs` | Espectadores. La herramienta genera `assets/publico.bin` con fórmulas: `node tools/publico.mjs` |
 | `js/fuego.js` | Pala en llamas: cuándo se calienta, se enciende y se apaga |
@@ -105,6 +106,8 @@ Con el perfil con código se guardan en la base de datos las medallas, los conta
 **Gráficos:** en Normal tiene prioridad la rapidez. Alta añade el brillo de los focos y la pista reflejada en el cristal del fondo; si el equipo no puede con ello, el juego vuelve solo a Normal.
 
 **Repeticiones:** los mejores puntos se repiten a cámara lenta. Se saltan tocando la pantalla y se quitan en Ajustes.
+
+**Tu jugador:** sexo, dos aspectos por sexo, complexión, piel, pelo, ojos, gorra puesta o quitada, zapatillas, calcetines, muñequeras, manguito, rodillera, gafas, pendientes, collar y reloj o pulsera. Es gratis y no cambia cómo se juega: todos corren y llegan igual. Los adornos se apoyan en la malla con los mismos pesos que la piel que tocan, y los collares se dejan caer sobre cada cuerpo. Se guarda con el vestuario y se ve en las partidas online.
 
 **Retos:** 25 retos con medallas de bronce, plata y oro, en «Perfil y retos». El progreso se guarda en el navegador (`localStorage`, clave `porcuatro-retos`) y con un código creado en el perfil se lleva a otros dispositivos. Cada medalla da un premio para el vestuario.
 
