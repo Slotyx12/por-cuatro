@@ -1,0 +1,9 @@
+import { lee, hijo, hijos, props } from './fbx.mjs'; import { nom } from './malla.mjs'; import { trs, mul, qMat, inv, pt } from './mat.mjs'; const S = 46186158000;
+export function clip(f, fps = 30) {
+  const R = lee(f), O = hijo(R, 'Objects'), C = hijo(R, 'Connections').h.map(c => c.p), id = new Map(O.h.map(o => [o.p[0], o])), M = hijos(O, 'Model'), pad = new Map(), cu = new Map(); let T1 = 0, T0 = Infinity;
+  for (const c of C) { const a = id.get(c[1]), b = id.get(c[2]); if (a?.n === 'Model' && b?.n === 'Model') pad.set(c[1], c[2]); if (a?.n === 'AnimationCurveNode' && b?.n === 'Model') (cu.get(c[2]) || cu.set(c[2], {}).get(c[2]))[c[3]] = a }
+  const ej = new Map(); for (const c of C) { const a = id.get(c[1]), b = id.get(c[2]); if (a?.n === 'AnimationCurve' && b?.n === 'AnimationCurveNode') { const t = hijo(a, 'KeyTime').p[0], v = hijo(a, 'KeyValueFloat').p[0]; (ej.get(b.p[0]) || ej.set(b.p[0], {}).get(b.p[0]))[c[3].slice(-1)] = { t, v }; T1 = Math.max(T1, t[t.length - 1]); T0 = Math.min(T0, t[0]) } }
+  const ev = (k, t) => { const { t: a, v } = k; if (t <= a[0]) return v[0]; let i = a.findIndex(q => q >= t); if (i < 0) return v[v.length - 1]; return v[i - 1] + (v[i] - v[i - 1]) * (t - a[i - 1]) / (a[i] - a[i - 1]) };
+  const F = [], n = Math.round((T1 - T0) / S * fps); for (let i = 0; i <= n; i++) { const t = T0 + i / fps * S, G = {}, me = new Map(), g = m => { if (me.has(m.p[0])) return me.get(m.p[0]); const q = props(m), c = cu.get(m.p[0]) || {}, val = (k, d) => { const b = q[k] || d, e = c[k] && ej.get(c[k].p[0]); return ['X', 'Y', 'Z'].map((x, j) => e && e[x] ? ev(e[x], t) : b[j]) }; let w = trs(val('Lcl Translation', [0, 0, 0]), val('Lcl Rotation', [0, 0, 0]), q.PreRotation); const p = id.get(pad.get(m.p[0])); if (p) w = mul(g(p), w); me.set(m.p[0], w); return w }; for (const m of M) G[nom(m)] = g(m); F.push(G) }
+  return { F, dur: (T1 - T0) / S, fps };
+}

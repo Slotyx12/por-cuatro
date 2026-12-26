@@ -45,8 +45,9 @@ Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en lo
 | `js/reglas.js` | Puntuación con punto de oro |
 | `js/partido.js` | Desarrollo del partido, máquina y mensajes online |
 | `js/gestos.js` | Cámara, MediaPipe y detección de golpes |
-| `js/escena.js` | Pista, club, público y movimiento de los jugadores en 3D |
-| `js/figura.js`, `tools/cuerpo.mjs` | Cuerpos de los jugadores y del público. La herramienta genera `assets/cuerpo.bin` con fórmulas, sin modelos ajenos: `node tools/cuerpo.mjs` |
+| `js/escena.js` | Pista, club, público, cámara y dibujo en 3D |
+| `js/atleta.js`, `tools/atletas/` | Jugadores: cuerpo, ropa, gorra y movimiento (carrera, golpes grabados y ajuste de la mano a la bola). La herramienta genera `assets/atletas.bin` y `assets/gente/` a partir de los originales |
+| `js/publico.js`, `tools/publico.mjs` | Espectadores. La herramienta genera `assets/publico.bin` con fórmulas: `node tools/publico.mjs` |
 | `js/efectos.js` | Brillo, reflejos, arena, huellas y follaje |
 | `js/torneo.js` | Competición eliminatoria: cuadro, rondas y resultados |
 | `js/rivales.js` | Estilos de juego de las parejas de la competición |
@@ -73,6 +74,8 @@ Con el perfil con código se guardan en la base de datos las medallas, los conta
 
 - [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 1.5.0 y modelo Pose Landmarker Lite, de Google. Apache 2.0 (`vendor/mediapipe/LICENSE` y `NOTICE`).
 - [three.js](https://threejs.org) r128. MIT.
+- Cuerpos, texturas y carrera de los jugadores: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox). MIT (`assets/gente/LICENSE-Rocketbox.txt`). Se han quitado los logotipos y la ropa toma el color del equipo.
+- Golpes de derecha, revés y volea: movimientos adaptados a partir de 3DTennisDS. *The used tennis motion capture dataset was obtained from https://tennisdb.cs.pollub.pl at the Lublin University of Technology.* El conjunto no tiene una licencia formal: pide citar su origen. El repositorio no incluye las grabaciones originales, solo los giros ya adaptados. Para un uso comercial, pide antes permiso por escrito a la universidad.
 - Cielos y texturas de [Poly Haven](https://polyhaven.com). CC0.
 
 **Pista:** verde con arena o azul, a elegir en Ajustes.
