@@ -95,7 +95,7 @@ export function golpe({ P, by, t0, tipo, aim, pot, cal, az = Math.random, saque 
   const libre = RED + (tipo === 'picada' || tipo === 'dejada' ? .1 : .2) - mal * (tipo === 'remate' ? 1.5 : .75) * az();
   return { by, t0, tipo, saque, pot, ...(pc ? { pc } : {}), P: P.slice(), ...(lif || vib ? { E: [ax, gx] } : {}), V: pasaRed(P, [x, R, z], T, libre, ax, gx) };
 }
-/* bola de fuego: el premio de un combo. Vuela a más de 100 km/h, siempre entra y nadie llega (fu). Para ir tan deprisa y no salirse cae con más peso (E): el justo para salvar la red.
+/* bola de fuego: la que sale de una pala en llamas. Vuela a más de 100 km/h, siempre entra y nadie llega (fu). Para ir tan deprisa y no salirse cae con más peso (E): el justo para salvar la red.
    La trayectoria se comprueba y, si no vale (muy baja y pegada a la red), sale más centrada y con más arco */
 export function fuego({ P, by, t0, aim = 0, az = Math.random }) {
   const d = -lado(equipo(by)), a = max(-1, min(1, aim)), x0 = -d * a * 3.6 + (az() * 2 - 1) * .3, libre = RED + .2, D = [x0, R, d * 6.6], T0 = max(.24, abs(D[2] - P[2]) / 33), pon = (V, gx) => ({ by, t0, tipo: P[1] > 1.6 ? 'remate' : 'drive', saque: null, pot: 1, fu: 1, P: P.slice(), ...(gx ? { E: [0, gx] } : {}), V }); let t;

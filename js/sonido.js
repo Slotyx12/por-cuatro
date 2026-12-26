@@ -40,7 +40,6 @@ export function suena(k, v = 1, p = null, mujer = false) {
     if (k === 'esfuerzo') return !mujer && v > .55 && toma('quejido', .2 + .3 * v, d)
   }
   if (k === 'fuego') { golpeRuido(260, .5, 1.1, .5 * v, 0, d, .12); golpeRuido(900, .6, .8, .3 * v, .03, d, .1); for (let i = 0; i < 9; i++) golpeRuido(2200 + az() * 2600, 2, .03, .22 * v, .12 + az() * .8, d); return tono(95, 42, .5, .4 * v, 'sine', 0, d) }
-  if (k === 'diana') return tono(520 * v, 780 * v, .1, .15);
   if (k === 'golpe') { tono((250 + 70 * v) * r, 140, .1, .55 * (.45 + v * .55), 'triangle', 0, d); tono((880 + 260 * v) * r, 620, .035, .2 * v, 'sine', 0, d); golpeRuido(1700 * r, 1.1, .045, .75 * (.4 + v * .6), 0, d) }
   else if (k === 'suelo') { tono(165 * r, 85, .07, .26 * v, 'sine', 0, d); golpeRuido(750 * r, .9, .045, .2 * v, 0, d); golpeRuido(4200, .8, .09, .05 * v, .008, d) }
   else if (k === 'cristal') { tono(118 * r, 92, .2, .34 * v, 'sine', 0, d); tono(410 * r, 372, .15, .13 * v, 'sine', 0, d); golpeRuido(2300 * r, 4, .1, .34 * v, 0, d); golpeRuido(5200, 7, .06, .1 * v, 0, d) }
@@ -60,7 +59,7 @@ function aplauso(v) {
   if (v > .65) for (let i = 0; i < 3; i++) { const en = .4 + i * .7 + az() * .3, d = S[az() * 4 | 0]; tono(1900, 2700, .16, .06, 'sine', en, d); tono(2700, 1700, .26, .06, 'sine', en + .16, d) }
 }
 /* ---- ambiente: viento, pájaros de día, grillos de noche y el murmullo de la grada, que calla antes de sacar ---- */
-let am = null; const lazo = (s, f) => { const n = ac.sampleRate * s | 0, b = ac.createBuffer(1, n, ac.sampleRate); f(b.getChannelData(0), n, ac.sampleRate); return b };
+const AMBIENTE = .5; let am = null; const lazo = (s, f) => { const n = ac.sampleRate * s | 0, b = ac.createBuffer(1, n, ac.sampleRate); f(b.getChannelData(0), n, ac.sampleRate); return b };
 function creaAmbiente() {
   // bucle grabado: g es su volumen real, ya compensado
   const cinta = (n, d, r = 1) => { const b = G[n], s = ac.createBufferSource(), g = ac.createGain(), k = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + VUELTA[n]; s.playbackRate.value = r; k.gain.value = 1 / b.nivel; g.gain.value = 0; s.connect(k); k.connect(g); g.connect(d); s.start(0, .25 + az() * VUELTA[n]); return g.gain };
@@ -71,7 +70,7 @@ function creaAmbiente() {
 }
 /* h: 0 mañana, 1 tarde, 2 noche · gente: de 0 (silencio) a 1 */
 export function ambiente(dt, h, gente) {
-  if (!ac || ac.state !== 'running') return; if (!am) { if (!traido) return; am = creaAmbiente() } const si = son.on && !document.hidden ? 1 : 0, t = ac.currentTime, a = (g, v, s) => g.setTargetAtTime(v * si, t, s);
+  if (!ac || ac.state !== 'running') return; if (!am) { if (!traido) return; am = creaAmbiente() } const si = son.on && !document.hidden ? 1 : 0, t = ac.currentTime, a = (g, v, s) => g.setTargetAtTime(v * si * AMBIENTE, t, s);
   am.reloj = (am.reloj || 0) - dt; if (am.reloj <= 0) { am.reloj = .25; am.gente.forEach((g, i) => a(g, am.kg * gente * (i ? .9 : 1), gente < .3 ? .25 : .9)); a(am.viento, .05 + .03 * Math.sin(t * .31), 1.5); am.grillos.forEach((g, i) => a(g, h === 2 ? am.kr * (1 - i * .3) : 0, 1.2)); if (am.pajaros) am.pajaros.forEach((g, i) => a(g, h === 0 ? .022 - i * .008 : h === 1 ? .009 : 0, 1.5)) }
   if (!si || h === 2 || am.pajaros) return; am.pio -= dt; if (am.pio > 0) return; am.pio = h ? 2.5 + az() * 7 : .7 + az() * 3.2; const d = desde([(az() - .5) * 46, 6 + az() * 5, (az() - .5) * 50], 16, false), f = 2300 + az() * 2300, n = 2 + az() * 5 | 0, paso = .09 + az() * .09, sube = az() < .5 ? 1.35 : .72, v = .05 + az() * .05; for (let i = 0; i < n; i++) tono(f * (1 + (az() - .5) * .12), f * sube, paso * .75, v, 'sine', i * paso, d)
 }
