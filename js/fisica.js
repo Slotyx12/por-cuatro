@@ -36,7 +36,7 @@ export function enTiempo(c, T) { const f = max(0, min(c.N - 1.001, (T - c.t0) / 
 /* op.solo: bote, cristal o volea, el único momento que vale (lecciones) · op.sitio[q]: 1 juega en la red, −1 en el fondo, 0 según venga */
 /* op.desde: solo a partir de ese momento (segunda oportunidad) · op.alto[q]: prefiere la bola alta · op.vel[q]: 1 fresco, menos cansado */
 export function intercepta(c, t, pos, op = {}) {
-  const e = 1 - equipo(t.by), s = lado(e); if (!c.buena) return null; const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => v.k === 'cristal' || v.k === 'valla'), tc = cris ? cris.t : 1e9; let m = null, propia = null;
+  const e = 1 - equipo(t.by), s = lado(e); if (!c.buena || t.fu) return null; const lista = t.saque ? [t.saque.rec] : [e * 2, e * 2 + 1], cris = c.ev.find(v => v.k === 'cristal' || v.k === 'valla'), tc = cris ? cris.t : 1e9; let m = null, propia = null;
   for (const q of lista) for (let i = op.desde ? Math.max(30, Math.ceil((op.desde + .24 - c.t0) / DT)) : 30; i < c.N; i += 3) {
     const T = c.t0 + i * DT; if (T > c.fin.t - .06) break; const x = c.pos[i * 3], y = c.pos[i * 3 + 1], z = c.pos[i * 3 + 2]; if (z * s < .35 || abs(x) > 4.95 || y < .3 || y > 2.6) continue; const vol = c.bote1 === null || T < c.bote1; if (vol && t.saque) continue; if (op.solo && (op.solo === 'volea' ? !vol : vol || (op.solo === 'cristal') !== T > tc)) continue; if (t.pc && (vol || (T < tc + .05 && T < c.bote1 + .7))) continue; // un remate a tope solo se alcanza cuando vuelve de la pared
    
@@ -94,6 +94,13 @@ export function golpe({ P, by, t0, tipo, aim, pot, cal, az = Math.random, saque 
   const lif = tipo === 'liftada', vib = tipo === 'vibora', ax = lif ? -d * max(-1, min(1, efecto)) * 6 : vib ? (x > P[0] ? 4 : -4) : 0, gx = lif ? 1.5 + 3 * pot : vib ? 1 : 0;
   const libre = RED + (tipo === 'picada' || tipo === 'dejada' ? .1 : .2) - mal * (tipo === 'remate' ? 1.5 : .75) * az();
   return { by, t0, tipo, saque, pot, ...(pc ? { pc } : {}), P: P.slice(), ...(lif || vib ? { E: [ax, gx] } : {}), V: pasaRed(P, [x, R, z], T, libre, ax, gx) };
+}
+/* bola de fuego: el premio de un combo. Vuela a más de 100 km/h, siempre entra y nadie llega (fu). Para ir tan deprisa y no salirse cae con más peso (E): el justo para salvar la red.
+   La trayectoria se comprueba y, si no vale (muy baja y pegada a la red), sale más centrada y con más arco */
+export function fuego({ P, by, t0, aim = 0, az = Math.random }) {
+  const d = -lado(equipo(by)), a = max(-1, min(1, aim)), x0 = -d * a * 3.6 + (az() * 2 - 1) * .3, libre = RED + .2, D = [x0, R, d * 6.6], T0 = max(.24, abs(D[2] - P[2]) / 33), pon = (V, gx) => ({ by, t0, tipo: P[1] > 1.6 ? 'remate' : 'drive', saque: null, pot: 1, fu: 1, P: P.slice(), ...(gx ? { E: [0, gx] } : {}), V }); let t;
+  for (const k of [1, 1.2, 1.45]) for (let gx = 0; gx <= 36; gx += 2) { const q = apunta(P, D, T0 * k, 0, gx); if (q.h >= libre && trayecto(t = pon(q.V, gx)).buena) return t }
+  for (let i = 0; i < 9; i++) { const z = d * (6.6 - i * .35); t = pon(pasaRed(P, [x0 * (1 - i / 9), R, z], max(abs(z - P[2]) / (34 - i * 2), i < 3 ? 0 : .3 + .1 * i), libre, 0, 0), 0); if (trayecto(t).buena) break } return t;
 }
 /* calidad según lo que te adelantas (−) o atrasas (+) */
 export const VENTANA = .38; export function calidad(err, ap = 0) { const a = abs(err), c = a < .13 ? 1 : 1 - (a - .13) / (VENTANA - .13) * .75; return max(.05, min(1, c)) * (1 - min(.6, ap * 1.3)) }

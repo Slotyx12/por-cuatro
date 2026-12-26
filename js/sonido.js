@@ -39,6 +39,8 @@ export function suena(k, v = 1, p = null, mujer = false) {
     if (k === 'pisa') return toma(k, .15 * v, d, 1.1); if (k === 'frena') return toma(k, .2 * v, d);
     if (k === 'esfuerzo') return !mujer && v > .55 && toma('quejido', .2 + .3 * v, d)
   }
+  if (k === 'fuego') { golpeRuido(260, .5, 1.1, .5 * v, 0, d, .12); golpeRuido(900, .6, .8, .3 * v, .03, d, .1); for (let i = 0; i < 9; i++) golpeRuido(2200 + az() * 2600, 2, .03, .22 * v, .12 + az() * .8, d); return tono(95, 42, .5, .4 * v, 'sine', 0, d) }
+  if (k === 'diana') return tono(520 * v, 780 * v, .1, .15);
   if (k === 'golpe') { tono((250 + 70 * v) * r, 140, .1, .55 * (.45 + v * .55), 'triangle', 0, d); tono((880 + 260 * v) * r, 620, .035, .2 * v, 'sine', 0, d); golpeRuido(1700 * r, 1.1, .045, .75 * (.4 + v * .6), 0, d) }
   else if (k === 'suelo') { tono(165 * r, 85, .07, .26 * v, 'sine', 0, d); golpeRuido(750 * r, .9, .045, .2 * v, 0, d); golpeRuido(4200, .8, .09, .05 * v, .008, d) }
   else if (k === 'cristal') { tono(118 * r, 92, .2, .34 * v, 'sine', 0, d); tono(410 * r, 372, .15, .13 * v, 'sine', 0, d); golpeRuido(2300 * r, 4, .1, .34 * v, 0, d); golpeRuido(5200, 7, .06, .1 * v, 0, d) }

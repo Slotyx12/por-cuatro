@@ -6,6 +6,7 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 
 - **Cámara:** la mano decide el golpe. De lado, liftada con curva; hacia abajo, picada; hacia arriba, globo; en diagonal, plana; bola alta, remate. Con poca fuerza el remate se queda en bandeja y hacia un lado sale víbora; hacia abajo, suave y cerca de la red, dejada; fuerte y alta tras el cristal, bajada. Si empieza cruzada, revés. La velocidad del gesto es la fuerza y ladear el cuerpo ayuda a dirigir.
 - **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Arrastrar al soltar elige el golpe en la misma dirección que con la mano. Botón derecho, globo.
+- **Combos de fuego:** de vez en cuando, tras un golpe de tu pareja, salen dianas numeradas. Si las tocas en orden y a tiempo (mano, ratón, dedo o flechas), la siguiente bola que devuelvas sale en llamas y gana el punto. Se pueden quitar en Ajustes.
 - **Teclado:** Espacio golpea y las flechas eligen: lados, liftada; abajo, picada; arriba, globo.
 
 **Red o fondo:** el jugador se coloca solo, pero se puede decidir: con cámara, un paso hacia ella sube a la red y un paso atrás se queda al fondo; sin cámara, teclas W y S o los botones. Se quita en Ajustes.
@@ -52,7 +53,8 @@ Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en lo
 | `js/escena.js` | Pista, club, público, cámara y dibujo en 3D |
 | `js/atleta.js`, `tools/atletas/` | Jugadores: cuerpo, ropa, gorra y movimiento (carrera, golpes grabados y ajuste de la mano a la bola). La herramienta genera `assets/atletas.bin` y `assets/gente/` a partir de los originales |
 | `js/publico.js`, `tools/publico.mjs` | Espectadores. La herramienta genera `assets/publico.bin` con fórmulas: `node tools/publico.mjs` |
-| `js/efectos.js` | Brillo, reflejos, arena, huellas y follaje |
+| `js/combo.js` | Combos de fuego: dianas, tiempo y cuándo salen |
+| `js/efectos.js` | Brillo, reflejos, arena, huellas, fuego y follaje |
 | `js/torneo.js` | Competición eliminatoria: cuadro, rondas y resultados |
 | `js/rivales.js` | Estilos de juego de las parejas de la competición |
 | `js/lecciones.js` | Lecciones del entrenamiento y su nota |
