@@ -17,7 +17,7 @@ export class Resumen {
   consejo() {
     const n = this.golpes, f = this.falla, m = Math.max(0, ...Object.values(f)), k = Object.keys(f).find(q => f[q] === m); if (n < 5) return '';
     if (this.tarde / n > .3 && this.tarde >= this.pronto) return 'Llegas tarde a muchas bolas: empieza el gesto antes de que el aro se cierre del todo.'; if (this.pronto / n > .3) return 'Te adelantas a menudo: espera a que el aro se cierre.';
-    if (m >= 2) return { escapa: 'Se te escapan bolas. Si una te pasa, espera: suele volver del cristal.', red: 'Varias se quedan en la red. Prueba con golpes liftados o globos cuando llegues justo.', fuera: 'Se te van largas: baja un poco la fuerza.', cristal: 'Pegas demasiado fuerte para tan poca pista: la bola tiene que botar antes del cristal.', saque: 'Saca más suave: con toda la fuerza hay más faltas.' }[k];
+    if (m >= 2) return { escapa: 'Se te escapan bolas. Si una te pasa, espera: suele volver del cristal.', red: 'Varias se quedan en la red. Prueba con golpes liftados o globos cuando llegues justo.', fuera: 'Se te van largas: baja un poco la fuerza.', cristal: 'Pegas demasiado fuerte para tan poca pista: la bola tiene que botar antes del cristal.', saque: 'En el saque, espera a que la bola esté arriba y la barra llena.' }[k];
     return this.bien / n > .75 ? 'Muy buen ritmo: casi todo a tiempo. Atrévete con un nivel más.' : 'Buen partido. Busca los lados para ganar más puntos directos.';
   }
 }

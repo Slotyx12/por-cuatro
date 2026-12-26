@@ -17,7 +17,7 @@ export const RETOS = [
   ['Puntos', [
     { id: 'rematador', m: 'p', t: 'Rematador', k: 'ptoRemate', n: 5, que: 'Gana 5 puntos con un remate.', truco: 'Remata cerca de la red: entra más y es más difícil de devolver. Baja la mano hacia el lado que quieras.' },
     { id: 'globo', m: 'p', t: 'Globo de oro', k: 'ptoGlobo', n: 3, que: 'Gana 3 puntos con un globo.', truco: 'Cuando los rivales suban a la red, mueve la mano hacia arriba.' },
-    { id: 'directo', m: 'p', t: 'Saque directo', k: 'directo', n: 1, que: 'Gana un punto con el saque, sin que lo devuelvan.', truco: 'Saca con fuerza media y esquinado. Con toda la fuerza hay más riesgo de falta.' },
+    { id: 'directo', m: 'p', t: 'Saque directo', k: 'directo', n: 1, que: 'Gana un punto con el saque, sin que lo devuelvan.', truco: 'Dale con la bola arriba y la barra llena, y apunta hacia la pared lateral.' },
     { id: 'fuera', m: 'o', t: 'Por encima del cristal', k: 'fuera', n: 1, que: 'Saca la bola de la pista con un remate.', truco: 'Necesitas la energía por encima de la marca y una bola alta cerca de la red. Remata fuerte.' },
     { id: 'maraton', m: 'o', t: 'Punto eterno', k: 'largo', n: 20, u: 'golpes', que: 'Gana un punto de 20 golpes o más entre las dos parejas.', truco: 'Juega globos y golpes suaves, y cuida la energía. La paciencia gana estos puntos.' }]],
   ['Partidos', [
