@@ -21,7 +21,7 @@ El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si
 
 **Contrapared:** si la bola ha pasado al jugador y queda entre él y su cristal, se gira, la golpea contra el cristal y vuelve por encima de la red. También sale si se golpea tarde con la bola ya detrás.
 
-**La cinta:** un 7 % de los golpes toca lo alto de la red, salta y cae frenado en el otro campo. No pasa en los saques ni al entrenar.
+**La cinta:** un 3,5 % de los golpes toca lo alto de la red, salta y cae frenado en el otro campo. No pasa en los saques ni al entrenar.
 
 **Tiempo:** cada partido puede tener buen tiempo, viento (solo se ve) o la pista mojada, donde la bola bota menos y resbala más. Online lo marca quien crea la partida. Se elige en Ajustes.
 

@@ -108,7 +108,7 @@ export function contra({ P, by, t0, aim = 0, cal = 1, az = Math.random, mo }) {
   if (!mejor) return golpe({ P, by, t0, tipo: 'globo', aim, pot: .2, cal: cal * .6, az }); const f = az() < .06 + mal * .4 ? .74 : 1, V = [(xt - P[0]) / mejor.T * 1.25, mejor.u, s * mejor.w * f]; return pon(V);
 }
 /* el mismo golpe, pero justo a la altura de la cinta: la toca, salta y cae frenada al otro lado. Nada si ese golpe no puede (saques, globos, remates a tope) o si no iba a entrar */
-export const CINTA = .07, PUEDEN = .71; // parte de los golpes que la tocan, y parte de los golpes que pueden tocarla
+export const CINTA = .035, PUEDEN = .71; // parte de los golpes que la tocan, y parte de los golpes que pueden tocarla
 export function cinta(t) {
   if (t.saque || t.fu || t.pc || t.cp || t.tipo === 'globo' || abs(t.P[2]) < 1.2) return null; const c = trayecto(t); if (!c.buena) return null; let i = 1; while (i < c.N && c.pos[i * 3 + 2] * t.P[2] > 0) i++; if (i >= c.N) return null;
   const [ax, gx] = t.E || [0, 0], q = { ...t, ci: 1, V: apunta(t.P, [c.pos[i * 3], RED + .05, 0], i * DT, ax, gx).V }, d = trayecto(q); return d.cinta && d.buena ? q : null;
