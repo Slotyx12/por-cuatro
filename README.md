@@ -6,7 +6,7 @@ Pádel en el navegador que se juega con la cámara: tu brazo es la pala. Hay ent
 
 - **Cámara:** la mano decide el golpe. De lado, liftada con curva; hacia abajo, picada; hacia arriba, globo; en diagonal, plana; bola alta, remate. Con poca fuerza el remate se queda en bandeja y hacia un lado sale víbora; hacia abajo, suave y cerca de la red, dejada; fuerte y alta tras el cristal, bajada. Si empieza cruzada, revés. La velocidad del gesto es la fuerza y ladear el cuerpo ayuda a dirigir.
 - **Ratón o táctil:** mantener pulsado carga fuerza y soltar golpea. Arrastrar al soltar elige el golpe en la misma dirección que con la mano. Botón derecho, globo.
-- **Pala en llamas:** cada cuatro toques seguidos sin perder un punto hay un 30 % de posibilidades de que se te encienda la pala durante 3 segundos. Si golpeas antes de que se apague, la bola sale en llamas y gana el punto. Se puede quitar en Ajustes.
+- **Pala en llamas:** cada cuatro toques seguidos sin perder un punto hay un 30 % de posibilidades de que la pala se caliente. Se enciende cuando te llega la siguiente bola y dura 3 segundos. Si golpeas antes de que se apague, la bola sale en llamas y gana el punto. Se puede quitar en Ajustes.
 - **Teclado:** Espacio golpea y las flechas eligen: lados, liftada; abajo, picada; arriba, globo.
 
 **Red o fondo:** el jugador se coloca solo, pero se puede decidir: con cámara, un paso hacia ella sube a la red y un paso atrás se queda al fondo; sin cámara, teclas W y S o los botones. Se quita en Ajustes.
@@ -16,6 +16,12 @@ El jugador corre solo hacia la bola. Hay que golpear cuando el aro se cierra. Si
 **Saque:** la bola bota a tu lado y la barra de fuerza sube y baja. Cuentan los dos en el instante del golpe: con la bola arriba y la barra llena sale rápido, profundo y difícil de restar (puede ser punto directo); con la bola baja o poca fuerza aumenta el riesgo de red, de saque largo o de ir directo a la pared lateral. Con ratón o teclado se saca al pulsar; con cámara, al hacer el gesto, descontando su retraso.
 
 **Botes:** la bola se frena con el aire, pierde altura en cada bote y el roce con la arena y el cristal le quita velocidad.
+
+**A la desesperada:** si no se llega corriendo, el jugador se estira o se tira en plancha. El golpe sale flojo y tarda un momento en levantarse. La máquina también lo hace.
+
+**Contrapared:** si la bola ya ha pasado y va hacia el cristal propio, se golpea contra él y vuelve por encima de la red.
+
+**Tiempo:** cada partido puede tener buen tiempo, viento (solo se ve) o la pista mojada, donde la bola bota menos y resbala más. Online lo marca quien crea la partida. Se elige en Ajustes.
 
 **Energía:** correr y pegar fuerte la gastan; parar y descansar la recuperan. Con la barra por encima de la marca, una bola alta (aro naranja) se puede intentar sacar de la pista: brazo arriba para cargar y abajo para rematar, sin esperar al bote. La bola va hacia donde baja la mano; puede salir, rebotar en la valla o el cristal y volver, o fallarse a la red o al fondo. Cerca de la red entra y sale de la pista mucho más que desde el fondo. Con ratón, manteniendo pulsado y soltando. Si baja mucho, el jugador se cansa.
 
@@ -53,7 +59,8 @@ Para comprobarlo, se abre el juego con `?relevo` al final de la dirección en lo
 | `js/escena.js` | Pista, club, público, cámara y dibujo en 3D |
 | `js/atleta.js`, `tools/atletas/` | Jugadores: cuerpo, ropa, gorra y movimiento (carrera, golpes grabados y ajuste de la mano a la bola). La herramienta genera `assets/atletas.bin` y `assets/gente/` a partir de los originales |
 | `js/publico.js`, `tools/publico.mjs` | Espectadores. La herramienta genera `assets/publico.bin` con fórmulas: `node tools/publico.mjs` |
-| `js/fuego.js` | Pala en llamas: cuándo se enciende y cuánto dura |
+| `js/fuego.js` | Pala en llamas: cuándo se calienta, se enciende y se apaga |
+| `js/estadio.js` | Marcador gigante, confeti y focos de la final, hojas al viento y pista mojada |
 | `js/efectos.js` | Brillo, reflejos, arena, huellas, fuego y follaje |
 | `js/torneo.js` | Competición eliminatoria: cuadro, rondas y resultados |
 | `js/rivales.js` | Estilos de juego de las parejas de la competición |

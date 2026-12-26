@@ -1,6 +1,6 @@
 // Lo que has hecho en un partido: se apunta con los avisos del juego y se enseña al acabar. Sin DOM.
 import { equipo } from './fisica.js';
-const GOLPE = { fuego: ['bola de fuego', 'bolas de fuego'], remate: ['remate', 'remates'], globo: ['globo', 'globos'], bandeja: ['bandeja', 'bandejas'], vibora: ['víbora', 'víboras'], dejada: ['dejada', 'dejadas'], bajada: ['bajada tras el cristal', 'bajadas tras el cristal'], liftada: ['liftada', 'liftadas'], picada: ['picada', 'picadas'], drive: ['bola plana', 'bolas planas'], saque: ['saque directo', 'saques directos'] };
+const GOLPE = { fuego: ['bola de fuego', 'bolas de fuego'], remate: ['remate', 'remates'], globo: ['globo', 'globos'], bandeja: ['bandeja', 'bandejas'], vibora: ['víbora', 'víboras'], dejada: ['dejada', 'dejadas'], contra: ['contrapared', 'contraparedes'], bajada: ['bajada tras el cristal', 'bajadas tras el cristal'], liftada: ['liftada', 'liftadas'], picada: ['picada', 'picadas'], drive: ['bola plana', 'bolas planas'], saque: ['saque directo', 'saques directos'] };
 const FALLO = { escapa: ['bola que no devolviste', 'bolas que no devolviste'], red: ['bola a la red', 'bolas a la red'], fuera: ['bola fuera', 'bolas fuera'], cristal: ['bola directa al cristal o a la valla', 'bolas directas al cristal o a la valla'], saque: ['doble falta', 'dobles faltas'] };
 export class Resumen {
   constructor(yo = 0) { this.yo = yo; this.bien = this.pronto = this.tarde = 0; this.vel = 0; this.gana = {}; this.falla = {}; this.pts = [0, 0]; this.largo = 0 }
