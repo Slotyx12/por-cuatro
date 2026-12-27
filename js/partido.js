@@ -103,6 +103,7 @@ export class Partido {
         else { const k = o.m; z = s * (o.t.tipo === 'globo' ? 7.4 : k && Math.abs(k.z) < 5 ? 3.5 : 6.9); if (k) x += lim((k.x - casa) * .22, -1, 1) }
         // quien juega contigo sube y baja contigo, y si te sacan a un lado se cierra hacia el centro para tapar tu hueco
         const c = this.gente[i ^ 1]; if (this.modo !== 'entreno' && !m && this.gente[i].tipo === 'bot' && c && c.tipo !== 'bot') { const q = this.pos[i ^ 1], ab = -q[0] * sx - 2.8; if (!st) z = s * lim(mez(Math.abs(z), Math.abs(q[1]), .65), 2.7, 8); if (ab > 0) x = sx * lim(Math.abs(x) - ab * 1.1, .9, 4) }
+        if (o.t.saque && o.t.by === (i ^ 1) && T < o.t.t0 + .45 && Math.abs(p[0]) < 2.4) { x = casa; z = s * 3; v = 5.5 } // un paso al lado para dejar pasar el saque de su pareja
       } else if (this.modo === 'entreno') { x = i ? casa : -.6; z = s * (i ? 7 : (this.leccion || LIBRE).z) } else { x = p[0]; z = p[1] }
       if (Math.abs(p[0]) > 4.75 && this.fase !== 'fin') { x = sx * 4.4; z = s * .65 } // entra por la puerta
       const turno = (m && !this.cola && T < m.ti + .3) || (this.fase === 'saque' && this.sq && this.sq.s === i); this.lis[i] = lim(this.lis[i] + (turno ? -dt : dt) * 5, 0, 1);
