@@ -123,7 +123,6 @@ export function fuego({ P, by, t0, aim = 0, az = Math.random }) {
 /* calidad según lo que te adelantas (−) o atrasas (+) */
 export const VENTANA = .38; export function calidad(err, ap = 0) { const a = abs(err), c = a < .13 ? 1 : 1 - (a - .13) / (VENTANA - .13) * .75; return max(.05, min(1, c)) * (1 - min(.6, ap * 1.3)) }
 /* sitio de cada jugador en el saque. Quien no saca se queda siempre en su mitad: junto a la línea del centro si su pareja viene a sacar a su lado, y pegado a la valla si saca desde el contrario */
-export const ORDEN = [0, 2, 1, 3];
-export function sitios(saca, par) { // par: saca desde su derecha
-  const e = equipo(saca), s = lado(e), der = s, xs = der * (par ? 1 : -1), p = []; p[saca] = [xs * 2.4, s * 7.5]; const c = pareja(saca), cs = (c & 1 ? 1 : -1) * s; p[c] = [cs * (cs * xs > 0 ? 1.1 : 4.3), s * 3]; const o = (1 - e) * 2, rs = -xs; for (const q of [o, o + 1]) p[q] = [((q & 1) ? 1 : -1) * 2.5 * -s, -s * 7.6]; const rec = [o, o + 1].find(q => p[q][0] * rs > 0); return { pos: p, rec, sx: rs, P: [xs * 2.1, .95, s * 7.3] };
+export function sitios(saca, par, der = [0, 2]) { // par: saca desde su derecha · der: quién juega a la derecha en cada pareja
+  const e = equipo(saca), s = lado(e), xs = s * (par ? 1 : -1), p = []; p[saca] = [xs * 2.4, s * 7.5]; const c = pareja(saca), cs = c === der[e] ? s : -s; p[c] = [cs * (cs * xs > 0 ? 1.1 : 4.3), s * 3]; const o = (1 - e) * 2, rs = -xs; for (const q of [o, o + 1]) p[q] = [(q === der[1 - e] ? 1 : -1) * 2.5 * -s, -s * 7.6]; const rec = [o, o + 1].find(q => p[q][0] * rs > 0); return { pos: p, rec, sx: rs, P: [xs * 2.1, .95, s * 7.3] };
 }

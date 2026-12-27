@@ -1,7 +1,10 @@
 // Puntuación de pádel con punto de oro. Funciones puras.
-import { ORDEN, equipo } from './fisica.js';
-export const nuevo = (juegos = 3, primero = 0) => ({ meta: juegos, p: [0, 0], j: [0, 0], turno: primero, n: 0, intento: 1, tie: false, gana: null });
-export const saca = m => m.tie ? ORDEN[(m.turno + Math.floor((m.n + 1) / 2)) % 4] : ORDEN[m.turno % 4];
+import { equipo, pareja } from './fisica.js';
+/* der: quién juega a la derecha en cada pareja. Es quien saca primero, y su compañero cuando le vuelve a tocar a la pareja */
+export const nuevo = (juegos = 3, primero = 0, der = [0, 2]) => ({ meta: juegos, der, p: [0, 0], j: [0, 0], turno: primero, n: 0, intento: 1, tie: false, gana: null });
+export const saca = m => { const t = (m.tie ? m.turno + Math.floor((m.n + 1) / 2) : m.turno) % 4, d = (m.der || [0, 2])[t % 2]; return t < 2 ? d : pareja(d) };
+/* el diestro juega a la derecha y el zurdo a la izquierda. Manda la persona antes que la máquina, y si son dos personas, la primera de la pareja */
+export const derechas = gente => [0, 2].map(a => { const hay = g => !!g && !g.bot && g.tipo !== 'bot' && g.tipo !== 'maquina', i = !hay(gente[a]) && hay(gente[a + 1]) ? a + 1 : a; return gente[i] && gente[i].zurdo ? pareja(i) : i });
 export const par = m => m.n % 2 === 0;
 export function falta(m) { return m.intento === 1 ? { ...m, intento: 2 } : punto(m, 1 - equipo(saca(m))) }
 export function punto(m, e) {
